@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prinde Berea</title>
+
+<style>
+:root {
+  color-scheme: light;
+  --page-background: #2e8b3a;
+  --stage-background: #2e8b3a;
+  --panel-background: #fff;
+  --surface-background: #fff;
+  --surface-muted: #f1f1f1;
+  --surface-border: #e2e2e2;
+  --main-text: #202020;
+  --secondary-text: #666;
+  --accent-color: #2e8b3a;
+  --accent-hover: #256f2e;
+  --title-text: #fff;
+  --button-background: #fff;
+  --button-hover: #f1f1f1;
+  --button-text: #256f2e;
+  --frame-highlight: var(--panel-background);
+  --frame-middle: var(--stage-background);
+  --canvas-highlight: #e8f2e9;
+  --canvas-middle: #cfe3d1;
+  --canvas-base: #b8d9bb;
+  --input-border: #ddd;
+  --playfield-pattern: rgba(46, 139, 58, .055);
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--page-background);
+  color: var(--main-text);
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#viewportBeerBackground {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#viewportBeerBackground[hidden] {
+  display: none;
+}
+
+#viewportBeerBackground img {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center center;
+  background: transparent;
+  color: var(--main-text);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.screen.active {
+  display: block;
+  animation: screen-enter 0.2s ease-out both;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.frame {
+  display: none;
+}
+
+h1 {
+  margin: 0;
+  text-align: center;
+  color: var(--title-text);
+  font-size: 72px;
+  letter-spacing: 0;
+}
+
+button {
+  background: var(--button-background);
+  color: var(--button-text);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: var(--button-hover);
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(1px) scale(.98);
+}
+
+#githubLink {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #fff;
+  border: 0;
+  border-radius: 0;
+}
+
+#githubLink:hover {
+  background: transparent;
+  transform: none;
+}
+
+#githubLink:active {
+  transform: none;
+}
+
+#githubLink svg {
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+}
+
+#chooseTitle {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+}
+
+#cards {
+  position: absolute;
+  top: 200px;
+  bottom: 80px;
+  left: 80px;
+  right: 80px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 430px));
+  justify-content: center;
+  align-content: start;
+  gap: 24px 32px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+
+#cards::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  width: 430px;
+  background: var(--panel-background);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  color: var(--main-text);
+  box-sizing: border-box;
+  cursor: pointer;
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(0,0,0,.12);
+}
+
+.card img, .card .ph {
+  width: 100%;
+  height: 560px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  background: var(--surface-muted);
+}
+
+#menuTagline {
+  position: absolute;
+  color: var(--title-text);
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+#settingsBtn {
+  position: absolute;
+  top: 44px;
+  left: 80px;
+  font-size: 22px;
+}
+
+#settingsBtn:hover {
+  background: var(--button-hover);
+}
+
+#settingsTitle {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+}
+
+#settingsTabs {
+  position: absolute;
+  top: 190px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+#settingsTabs button {
+  background: var(--button-background);
+  color: var(--button-text);
+}
+
+#settingsTabs button[aria-selected="true"] {
+  background: var(--button-background);
+  color: var(--button-text);
+}
+
+.settingsPanel {
+  position: absolute;
+  top: 320px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.settingsPanel[hidden] {
+  display: none;
+}
+
+.settingsPanel label {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--title-text);
+}
+
+#musicTrackSelect {
+  min-width: 240px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-background);
+  color: var(--main-text);
+  font-size: 18px;
+}
+
+#musicTrackSelect option {
+  font-size: 18px;
+}
+
+#musicVolume {
+  width: 300px;
+  accent-color: var(--accent-color);
+}
+
+#settingsBackBtn {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: var(--secondary-text);
+  font-size: 36px;
+  text-align: center;
+}
+
+#gameCanvas {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 1360px;
+  height: 1032px;
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle, var(--playfield-pattern) 1.5px, transparent 2px) 0 0 / 44px 44px,
+    linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.55);
+}
+
+#hud {
+  position: absolute;
+  left: 1400px;
+  top: 24px;
+  width: 496px;
+  height: 1032px;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  padding: 24px;
+  color: var(--main-text);
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+#score {
+  position: absolute;
+  right: 574px;
+  top: 52px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 46px;
+  font-weight: bold;
+  color: #d71920;
+  z-index: 1;
+}
+
+#lives {
+  position: absolute;
+  left: 38px;
+  top: 52px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 1;
+}
+
+#lives[hidden] {
+  display: none;
+}
+
+.life-bottle {
+  display: block;
+  width: 34px;
+  height: 110px;
+  object-fit: contain;
+}
+
+#mainPhoto {
+  width: 100%;
+  height: 760px;
+  object-fit: cover;
+  background: var(--panel-background);
+  border-radius: 14px;
+  display: block;
+  box-shadow: 0 6px 16px rgba(0,0,0,.1);
+}
+
+#mainPhoto.ph {
+  height: 760px;
+}
+
+#backBtn {
+  margin-top: 48px;
+  font-size: 26px;
+  padding: 14px 42px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#toast {
+  position: absolute;
+  left: 700px;
+  top: 420px;
+  transform: translateX(-50%);
+  background: #202020;
+  color: #fff;
+  padding: 24px 40px;
+  border-radius: 10px;
+  font-size: 42px;
+  font-weight: bold;
+  display: none;
+}
+
+#completionTitle {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  font-size: 68px;
+}
+
+#completionMessage {
+  position: absolute;
+  top: 145px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 30px;
+  color: var(--title-text);
+}
+
+#completionPhotos {
+  position: absolute;
+  top: 220px;
+  bottom: 125px;
+  left: 70px;
+  right: 70px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  justify-items: center;
+  gap: 22px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#completionPhotos::-webkit-scrollbar {
+  display: none;
+}
+
+.completionPhoto {
+  width: auto;
+  max-width: 100%;
+  height: 450px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--panel-background);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+  transition: 0.2s;
+}
+
+.completionPhoto:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(0,0,0,.12);
+}
+
+.completionPhoto img, .completionPhoto .ph {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: zoom-in;
+  display: block;
+}
+
+#photoViewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, .92);
+  cursor: zoom-out;
+}
+
+#photoViewer[hidden] {
+  display: none;
+}
+
+#photoViewer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+#photoViewerClose {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  background: var(--button-background);
+  color: var(--button-text);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#photoViewerClose:hover {
+  background: var(--button-hover);
+}
+
+#completionBackBtn {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#gameOverPanel {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 1360px;
+  height: 1032px;
+  padding: 0;
+  box-sizing: border-box;
+  transform: none;
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+#gameOverTitle {
+  position: absolute;
+  top: 245px;
+  left: 0;
+  right: 0;
+  color: var(--accent-color);
+  font-size: 118px;
+  letter-spacing: 3px;
+  text-shadow: 0 4px 0 rgba(46,139,58,.12);
+}
+
+#gameOverScore {
+  position: absolute;
+  top: 590px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-color);
+}
+
+#gameOverScoreLabel {
+  font-size: 24px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  opacity: .75;
+}
+
+#gameOverScoreValue {
+  font-size: 76px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+#gameOverActions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 75px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+#gameOverActions button {
+  min-width: 240px;
+  font-size: 26px;
+}
+
+#gameOverPhotoPanel {
+  position: absolute;
+  top: 24px;
+  left: 1400px;
+  width: 496px;
+  height: 1032px;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(12,55,22,.18);
+}
+
+#gameOverPhotoWrap {
+  width: 100%;
+  height: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel-background);
+  box-shadow: 0 10px 24px rgba(0,0,0,.14);
+}
+
+#gameOverPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+</style>
+</head>
+
+<body>
+<div id="viewportBeerBackground" aria-hidden="true" hidden></div>
+<div id="stage">
+
+  <div id="chooseScreen" class="screen active">
+    <div class="frame"></div>
+    <h1 id="chooseTitle">Alege fata</h1>
+    <div id="cards"></div>
+    <div id="menuTagline" aria-hidden="true">Prinde berea!</div>
+    <button id="settingsBtn" type="button">Settings</button>
+  </div>
+
+
+  <div id="gameScreen" class="screen">
+    <canvas id="gameCanvas" width="1340" height="1012"></canvas>
+    <div id="lives" aria-label="Lives remaining" aria-live="polite"></div>
+    <div id="score" aria-live="polite">0</div>
+    <div id="hud">
+      <div id="mainPhotoWrap"></div>
+      <button id="backBtn">Meniu principal</button>
+    </div>
+  </div>
+
+  <div id="settingsScreen" class="screen">
+    <h1 id="settingsTitle">Settings</h1>
+    <div id="settingsTabs" role="tablist" aria-label="Settings sections">
+      <button id="displayTabBtn" type="button" role="tab" aria-controls="displayPanel" aria-selected="true">Display</button>
+      <button id="musicTabBtn" type="button" role="tab" aria-controls="musicPanel" aria-selected="false">Music</button>
+    </div>
+    <div id="displayPanel" class="settingsPanel" role="tabpanel">
+      <label for="livesToggle">Sistem de vieti</label>
+      <button id="livesToggle" type="button" aria-pressed="true">On</button>
+    </div>
+    <div id="musicPanel" class="settingsPanel" role="tabpanel" hidden>
+      <label for="musicTrackSelect">Muzica</label>
+      <select id="musicTrackSelect"></select>
+      <label for="musicVolume">Volum: <output id="musicVolumeValue">50%</output></label>
+      <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.5">
+    </div>
+    <button id="settingsBackBtn" type="button">Inapoi la meniu</button>
+  </div>
+
+  <div id="completionScreen" class="screen">
+    <div class="frame"></div>
+    <h1 id="completionTitle"></h1>
+    <div id="completionMessage">Felicitari! Ai deblocat toate pozele</div>
+    <div id="completionPhotos"></div>
+    <button id="completionBackBtn">Inapoi la fete</button>
+  </div>
+
+  <div id="gameOverScreen" class="screen">
+    <div id="gameOverPanel">
+      <h1 id="gameOverTitle">GAME OVER</h1>
+      <div id="gameOverScore">
+        <span id="gameOverScoreLabel">Beri prinse</span>
+        <span id="gameOverScoreValue"></span>
+      </div>
+      <div id="gameOverActions">
+        <button id="gameOverNewGameBtn">Joc nou</button>
+        <button id="gameOverBackBtn">Meniu principal</button>
+      </div>
+    </div>
+    <div id="gameOverPhotoPanel">
+      <div id="gameOverPhotoWrap"></div>
+    </div>
+  </div>
+
+</div>
+
+<button id="githubLink" type="button" aria-label="Visit Claudiu3110 on GitHub">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.866-.013-1.7-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.112-4.555-4.945 0-1.092.39-1.987 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.701 1.028 1.596 1.028 2.688 0 3.842-2.339 4.688-4.566 4.935.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+  </svg>
+</button>
+
+<div id="photoViewer" role="dialog" aria-modal="true" aria-label="Full-screen photo" hidden>
+  <img id="photoViewerImage" alt="">
+  <button id="photoViewerClose" type="button" aria-label="Close full-screen photo">Inchide</button>
+</div>
+
+<script>
+
+const GAME_SETTINGS = {
+
+  standardGirls: [
+    {
+      folder: "misc/photos/ec",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/lg",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/na",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/ms",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/lc",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+     {
+      folder: "misc/photos/fm",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/lr",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+     {
+      folder: "misc/photos/sb",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    
+
+  ],
+
+  pageTitle: "Prinde Berea",
+  menuTitle: "Alege fata",
+  completionMessage: "Ai deblocat toate pozele!",
+
+  menuTagline: {
+    text: "Dezbraca-ne!",
+    fontSize: 64,
+    angle: 45,
+    top: 8,
+    left: 1530,
+    width: 500,
+  },
+
+  menuBeerBackground: {
+    opacity: 0.42,
+    placements: [
+      { left: 4, top: 12, angle: -12 }, { left: 18, top: 72, angle: 12 },
+      { left: 29, top: 8, angle: -8 }, { left: 43, top: 93, angle: 14 },
+      { left: 55, top: 11, angle: 10 }, { left: 68, top: 79, angle: -12 },
+      { left: 82, top: 9, angle: -14 }, { left: 96, top: 68, angle: 8 },
+      { left: 12, top: 39, angle: 14 }, { left: 37, top: 54, angle: -8 },
+      { left: 74, top: 43, angle: 12 }, { left: 91, top: 92, angle: -10 },
+    ],
+  },
+  catcherImagePath: "misc/photos/catcher.png",
+  lifeBottleImagePath: "misc/photos/beer-red.png",
+  catcherWidth: 210,
+  catcherHeight: 164,
+  crateSpeed: 900,
+  beerSpeedMinimum: 200,
+  beerSpeedRandomRange: 80,
+  beerSpeedPerPoint: 3,
+  speedIncreasePerPhoto: 0.5,
+
+  photoChangePauseSeconds: 4,
+  firstSpawnDelay: 1.5,
+  minimumSpawnDelay: 0.6,
+  spawnDelayReductionPerPoint: 0.08,
+
+  lives: {
+    enabled: true,
+    count: 3,
+    gameOverTitle: "GAME OVER",
+    newGameButtonText: "Joc nou",
+    mainMenuButtonText: "Meniu principal",
+  },
+
+
+  beerImages: [
+    { path: "misc/photos/beer.png", width: 250, height: 450 },
+    { path: "misc/photos/beer2.png", width: 100, height: 150 },
+    { path: "misc/photos/beerbig.png", width: 100, height: 150 },
+  ],
+
+  photoUnlockPoints: [10, 35, 70, 100, 150, 220, 270, 350],
+  bottlePoints: 1,
+
+  // MAIN MUSIC:
+  mainMusic: {
+    id: "ochiitai",
+    name: "Ochii Tai",
+    src: "misc/music/ochiitai.mp3",
+  },
+  // ADDITIONAL:
+  additionalMusic: [
+    { id: "inimamaiars", name: "La inima m-ai ars", src: "misc/music/inimamaiars.mp3" },
+    { id: "parroscat", name: "Fata cu par roscat", src: "misc/music/parroscat.mp3" },
+  ],
+};
+
+function cloneGirls(source) {
+  return source.map(girl => {
+    const photos = Array.isArray(girl.photos)
+      ? [...girl.photos]
+      : girl.photoNames.map(photoName => {
+        const folder = (girl.folder || "").replace(/\\/g, "/").replace(/\/+$/, "");
+        return folder ? `${folder}/${photoName}` : photoName;
+      });
+    return { photos };
+  });
+}
+
+let girls = cloneGirls(GAME_SETTINGS.standardGirls);
+const beerImages = GAME_SETTINGS.beerImages.map(({ path, width, height }) => {
+  const image = new Image();
+  const beer = { image, width, height, renderedImage: null, renderedWidth: 0, renderedHeight: 0 };
+  image.onload = () => {
+    const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+    const renderedImage = document.createElement("canvas");
+    renderedImage.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    renderedImage.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const renderedContext = renderedImage.getContext("2d");
+    if (!renderedContext) {
+      console.error(`Could not prepare beer image for rendering: ${path}`);
+      return;
+    }
+    renderedContext.drawImage(image, 0, 0, renderedImage.width, renderedImage.height);
+    beer.renderedImage = renderedImage;
+    beer.renderedWidth = renderedImage.width;
+    beer.renderedHeight = renderedImage.height;
+  };
+  image.onerror = () => console.error(`Could not load beer image: ${path}`);
+  image.src = path;
+  return beer;
+});
+
+const catcherImage = new Image();
+catcherImage.onerror = () => console.error(`Could not load catcher image: ${GAME_SETTINGS.catcherImagePath}`);
+let renderedCatcherImage;
+catcherImage.onload = () => {
+  const image = document.createElement("canvas");
+  image.width = GAME_SETTINGS.catcherWidth;
+  image.height = GAME_SETTINGS.catcherHeight;
+  const imageContext = image.getContext("2d");
+  if (!imageContext) {
+    console.error(`Could not prepare catcher image for rendering: ${GAME_SETTINGS.catcherImagePath}`);
+    return;
+  }
+  imageContext.drawImage(catcherImage, 0, 0, image.width, image.height);
+  renderedCatcherImage = image;
+};
+if (GAME_SETTINGS.catcherImagePath) catcherImage.src = GAME_SETTINGS.catcherImagePath;
+
+let unlockPoints = [...GAME_SETTINGS.photoUnlockPoints];
+
+function getPhotoCount(girl) {
+  if (Array.isArray(girl.photos)) return girl.photos.length;
+  return Array.isArray(girl.photoNames) ? girl.photoNames.length : 0;
+}
+
+function getMaxPhotoCount(girlsList) {
+  return girlsList.reduce((maximum, girl) => Math.max(maximum, getPhotoCount(girl)), 0);
+}
+
+function ensureUnlockPoints(photoCount) {
+  while (unlockPoints.length < Math.max(0, photoCount - 1)) {
+    const previousPoint = unlockPoints.length
+      ? unlockPoints[unlockPoints.length - 1]
+      : 0;
+    unlockPoints.push(previousPoint + 15);
+  }
+}
+
+ensureUnlockPoints(getMaxPhotoCount(GAME_SETTINGS.standardGirls));
+
+const SETTINGS_DB_NAME = "catch-the-bottles-settings";
+const SETTINGS_STORE_NAME = "settings";
+let settingsDatabase;
+let settingsSaveTimer;
+let persistenceErrorShown = false;
+let livesEnabled = GAME_SETTINGS.lives.enabled;
+let musicTrackId = GAME_SETTINGS.mainMusic.id;
+let musicVolume = 0.5;
+let musicAudioContext;
+let musicTimer;
+let musicStep = 0;
+let fileMusicAudio;
+let musicPlaybackGeneration = 0;
+let musicUnlocked = false;
+
+function reportPersistenceError(error) {
+  console.error("Could not persist game settings:", error);
+  if (!persistenceErrorShown) {
+    persistenceErrorShown = true;
+    alert("Pusca sistemu boss");
+  }
+}
+
+function openSettingsDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(SETTINGS_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(SETTINGS_STORE_NAME);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error("Settings database is blocked"));
+  });
+}
+
+function loadSettings() {
+  return new Promise((resolve, reject) => {
+    const transaction = settingsDatabase.transaction(SETTINGS_STORE_NAME, "readonly");
+    const request = transaction.objectStore(SETTINGS_STORE_NAME).get("current");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+function saveSettings() {
+  return new Promise((resolve, reject) => {
+    const transaction = settingsDatabase.transaction(SETTINGS_STORE_NAME, "readwrite");
+    transaction.objectStore(SETTINGS_STORE_NAME).put({
+      livesEnabled,
+      musicTrackId,
+      musicVolume,
+    }, "current");
+    transaction.oncomplete = () => {
+      persistenceErrorShown = false;
+      resolve();
+    };
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+function scheduleSettingsSave() {
+  clearTimeout(settingsSaveTimer);
+  settingsSaveTimer = setTimeout(() => {
+    saveSettings().catch(reportPersistenceError);
+  }, 300);
+}
+
+function restoreSettings(saved) {
+  if (!saved) {
+    return;
+  }
+  livesEnabled = saved.livesEnabled !== false;
+  const availableTracks = [GAME_SETTINGS.mainMusic, ...GAME_SETTINGS.additionalMusic];
+  const savedTrackExists = availableTracks.some(track => track.id === saved.musicTrackId);
+  musicTrackId = savedTrackExists ? saved.musicTrackId : GAME_SETTINGS.mainMusic.id;
+  musicVolume = Number.isFinite(saved.musicVolume) && saved.musicVolume >= 0 && saved.musicVolume <= 1
+    ? saved.musicVolume
+    : 0.5;
+}
+
+function applyLivesSetting() {
+  $("livesToggle").textContent = livesEnabled ? "On" : "Off";
+  $("livesToggle").setAttribute("aria-pressed", String(livesEnabled));
+}
+
+function buildMusicOptions() {
+  const select = $("musicTrackSelect");
+  select.innerHTML = "";
+  const noMusicOption = document.createElement("option");
+  noMusicOption.value = "none";
+  noMusicOption.textContent = "Off";
+  select.appendChild(noMusicOption);
+
+  const addTrackOption = (group, track) => {
+    const option = document.createElement("option");
+    option.value = track.id;
+    option.textContent = track.name;
+    group.appendChild(option);
+  };
+  const mainGroup = document.createElement("optgroup");
+  mainGroup.label = "MAIN MUSIC";
+  addTrackOption(mainGroup, GAME_SETTINGS.mainMusic);
+  select.appendChild(mainGroup);
+  if (GAME_SETTINGS.additionalMusic.length) {
+    const additionalGroup = document.createElement("optgroup");
+    additionalGroup.label = "ADDITIONAL";
+    GAME_SETTINGS.additionalMusic.forEach(track => addTrackOption(additionalGroup, track));
+    select.appendChild(additionalGroup);
+  }
+  select.value = musicTrackId;
+  $("musicVolume").value = String(musicVolume);
+  $("musicVolumeValue").textContent = `${Math.round(musicVolume * 100)}%`;
+}
+
+function selectSettingsTab(tabName) {
+  const isMusic = tabName === "music";
+  $("displayTabBtn").setAttribute("aria-selected", String(!isMusic));
+  $("musicTabBtn").setAttribute("aria-selected", String(isMusic));
+  $("displayPanel").hidden = isMusic;
+  $("musicPanel").hidden = !isMusic;
+}
+
+function buildViewportBeerBackground() {
+  const container = $("viewportBeerBackground");
+  container.replaceChildren();
+  const settings = GAME_SETTINGS.menuBeerBackground;
+  if (!beerImages.length) return;
+
+  settings.placements.forEach((placement, index) => {
+    const beer = beerImages[index % beerImages.length];
+    const decoration = document.createElement("img");
+    decoration.src = beer.image.src;
+    decoration.alt = "";
+    decoration.draggable = false;
+    decoration.dataset.left = String(placement.left);
+    decoration.dataset.top = String(placement.top);
+    decoration.dataset.angle = String(placement.angle);
+    decoration.dataset.width = String(beer.width);
+    decoration.dataset.height = String(beer.height);
+    decoration.style.opacity = String(settings.opacity);
+    container.appendChild(decoration);
+  });
+  updateBeerBackgroundVisibility();
+  positionViewportBeerBackground();
+}
+
+function positionViewportBeerBackground() {
+  const container = $("viewportBeerBackground");
+  if (container.hidden || !container.children.length) return;
+
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  container.querySelectorAll("img").forEach(decoration => {
+    decoration.style.width = `${Number(decoration.dataset.width) * scale}px`;
+    decoration.style.height = `${Number(decoration.dataset.height) * scale}px`;
+    decoration.style.left = `${innerWidth * Number(decoration.dataset.left) / 100}px`;
+    decoration.style.top = `${innerHeight * Number(decoration.dataset.top) / 100}px`;
+    decoration.style.transform = `translate(-50%, -50%) rotate(${decoration.dataset.angle}deg)`;
+  });
+}
+
+async function initializeSettings() {
+  document.title = GAME_SETTINGS.pageTitle;
+  $("chooseTitle").textContent = GAME_SETTINGS.menuTitle;
+  $("completionMessage").textContent = GAME_SETTINGS.completionMessage;
+  const tagline = $("menuTagline");
+  tagline.textContent = GAME_SETTINGS.menuTagline.text;
+  tagline.style.fontSize = `${GAME_SETTINGS.menuTagline.fontSize}px`;
+  tagline.style.top = `${GAME_SETTINGS.menuTagline.top}px`;
+  tagline.style.left = `${GAME_SETTINGS.menuTagline.left}px`;
+  tagline.style.width = `${GAME_SETTINGS.menuTagline.width}px`;
+  tagline.style.transform = `rotate(${GAME_SETTINGS.menuTagline.angle}deg)`;
+  applyLivesSetting();
+  buildMusicOptions();
+  buildViewportBeerBackground();
+  buildChooseScreen();
+  startMusic();
+
+  try {
+    settingsDatabase = await openSettingsDatabase();
+    const saved = await loadSettings();
+    const initialTrackId = musicTrackId;
+    restoreSettings(saved);
+    applyLivesSetting();
+    buildMusicOptions();
+    if (musicTrackId !== initialTrackId) {
+      startMusic();
+    } else if (fileMusicAudio) {
+      fileMusicAudio.volume = musicVolume;
+    }
+    if (saved && (
+      "customGirls" in saved ||
+      "girls" in saved ||
+      "selectedPreset" in saved ||
+      "customPresetVersion" in saved
+    )) {
+      await saveSettings();
+    }
+  } catch (error) {
+    reportPersistenceError(error);
+  }
+}
+
+const $ = id => document.getElementById(id);
+
+function photoElement(girl, index, className) {
+  const src = girl.photos[index];
+  if (src) {
+    const img = document.createElement("img");
+    img.src = src;
+    if (className) img.className = className;
+    return img;
+  }
+  const ph = document.createElement("div");
+  ph.className = "ph " + (className || "");
+  ph.textContent = "Photo " + (index + 1);
+  return ph;
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  $("githubLink").hidden = id !== "chooseScreen";
+  updateBeerBackgroundVisibility();
+  positionViewportBeerBackground();
+}
+
+function updateBeerBackgroundVisibility() {
+  const activeScreen = document.querySelector(".screen.active");
+  $("viewportBeerBackground").hidden = !activeScreen;
+}
+
+function fitStage() {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $("stage").style.transform = `translate(-50%, -50%) scale(${scale})`;
+  updateCanvasResolution();
+  positionViewportBeerBackground();
+}
+addEventListener("resize", fitStage);
+
+function buildChooseScreen() {
+  $("cards").innerHTML = "";
+
+  girls.forEach((girl, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.appendChild(photoElement(girl, 0));
+    card.onclick = () => startGame(i);
+    $("cards").appendChild(card);
+  });
+}
+
+$("settingsBtn").onclick = () => showScreen("settingsScreen");
+$("settingsBackBtn").onclick = () => showScreen("chooseScreen");
+$("githubLink").onclick = () => window.open("https://github.com/Claudiu3110", "_blank", "noopener,noreferrer");
+$("displayTabBtn").onclick = () => selectSettingsTab("display");
+$("musicTabBtn").onclick = () => selectSettingsTab("music");
+$("livesToggle").onclick = () => {
+  livesEnabled = !livesEnabled;
+  applyLivesSetting();
+  if (settingsDatabase) saveSettings().catch(reportPersistenceError);
+};
+$("musicTrackSelect").onchange = () => {
+  musicTrackId = $("musicTrackSelect").value;
+  startMusic();
+  if (settingsDatabase) saveSettings().catch(reportPersistenceError);
+};
+
+function setMusicUnlocked() {
+  musicUnlocked = true;
+  removeEventListener("pointerdown", unlockMusic);
+  removeEventListener("keydown", unlockMusic);
+}
+
+function unlockMusic() {
+  if (musicUnlocked) return;
+  startMusic();
+}
+addEventListener("pointerdown", unlockMusic);
+addEventListener("keydown", unlockMusic);
+$("musicVolume").oninput = () => {
+  musicVolume = Number($("musicVolume").value);
+  $("musicVolumeValue").textContent = `${Math.round(musicVolume * 100)}%`;
+  if (fileMusicAudio) fileMusicAudio.volume = musicVolume;
+  if (settingsDatabase) scheduleSettingsSave();
+};
+
+const canvas = $("gameCanvas");
+const ctx = canvas.getContext("2d");
+const W = 1340, H = 1012;
+
+function updateCanvasResolution() {
+  const scale = Math.min(1, innerWidth / 1920 * devicePixelRatio, innerHeight / 1080 * devicePixelRatio);
+  canvas.width = Math.max(1, Math.round(W * scale));
+  canvas.height = Math.max(1, Math.round(H * scale));
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+}
+
+fitStage();
+
+let currentGirl, currentGirlIndex, unlockedCount, score, items, crate, running, lastTime, spawnTimer, livesRemaining;
+let beerSpawnOrder = [];
+let beerSpawnIndex = 0;
+let photoPauseUntil = 0;
+const keys = {};
+
+function startGame(girlIndex) {
+  currentGirlIndex = girlIndex;
+  currentGirl   = girls[girlIndex];
+  ensureUnlockPoints(currentGirl.photos.length);
+  unlockedCount = 1;                       // photo 1 is free
+  score         = 0;
+  livesRemaining = GAME_SETTINGS.lives.count;
+  items         = [];
+  crate         = {
+    x: W / 2 - GAME_SETTINGS.catcherWidth / 2,
+    w: GAME_SETTINGS.catcherWidth,
+    h: GAME_SETTINGS.catcherHeight,
+  };
+  spawnTimer    = 0;
+  photoPauseUntil = 0;
+  running       = true;
+  lastTime      = performance.now();
+
+  $("score").textContent = "0";
+  $("lives").hidden = !livesEnabled;
+  updateLivesDisplay();
+  showScreen("gameScreen");
+  updateSidePanel(0);
+  requestAnimationFrame(gameLoop);
+}
+
+function stopMusic() {
+  musicPlaybackGeneration++;
+  clearInterval(musicTimer);
+  musicTimer = undefined;
+  if (fileMusicAudio) {
+    fileMusicAudio.pause();
+    fileMusicAudio.currentTime = 0;
+    fileMusicAudio = undefined;
+  }
+}
+
+function startMusic() {
+  stopMusic();
+  const tracks = [GAME_SETTINGS.mainMusic, ...GAME_SETTINGS.additionalMusic];
+  const track = tracks.find(item => item.id === musicTrackId);
+  if (!track || musicTrackId === "none") return;
+  const generation = musicPlaybackGeneration;
+
+  if (track.src) {
+    fileMusicAudio = new Audio();
+    fileMusicAudio.preload = "auto";
+    fileMusicAudio.loop = true;
+    fileMusicAudio.volume = musicVolume;
+    fileMusicAudio.src = track.src;
+    fileMusicAudio.load();
+    fileMusicAudio.play().catch(error => {
+      if (error.name === "NotAllowedError") {
+        musicUnlocked = false;
+      } else if (error.name !== "AbortError") {
+        console.error(`Could not play music file "${track.src}":`, error);
+      }
+    });
+    fileMusicAudio.addEventListener("playing", setMusicUnlocked, { once: true });
+    return;
+  }
+
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass || !Array.isArray(track.notes) || track.notes.length === 0) {
+    console.error(`Music track "${track.id}" has no playable audio.`);
+    return;
+  }
+  if (!musicAudioContext) musicAudioContext = new AudioContextClass();
+  const context = musicAudioContext;
+  musicStep = 0;
+  context.resume().then(() => {
+    if (generation !== musicPlaybackGeneration || context !== musicAudioContext) return;
+    const playNextNote = () => {
+      const midiNote = track.notes[musicStep % track.notes.length];
+      musicStep++;
+      if (midiNote == null) return;
+
+      const oscillator = context.createOscillator();
+      const volume = context.createGain();
+      const now = context.currentTime;
+      oscillator.type = "sine";
+      oscillator.frequency.value = 440 * Math.pow(2, (midiNote - 69) / 12);
+      volume.gain.setValueAtTime(0.0001, now);
+      volume.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
+      volume.gain.exponentialRampToValueAtTime(0.0001, now + track.beatSeconds * 0.85);
+      oscillator.connect(volume);
+      volume.connect(context.destination);
+      oscillator.start(now);
+      oscillator.stop(now + track.beatSeconds * 0.9);
+    };
+    playNextNote();
+    musicTimer = setInterval(playNextNote, track.beatSeconds * 1000);
+  }).catch(error => console.error("Could not start background music:", error));
+}
+
+function updateSidePanel(photoToShow) {
+  $("mainPhotoWrap").innerHTML = "";
+  const big = photoElement(currentGirl, photoToShow);
+  big.id = "mainPhoto";
+  $("mainPhotoWrap").appendChild(big);
+}
+
+function showCompletionScreen() {
+  running = false;
+  $("completionTitle").textContent = "Felicitari!";
+  const photos = $("completionPhotos");
+  photos.innerHTML = "";
+  const photoFrames = [];
+
+  for (let p = 0; p < currentGirl.photos.length; p++) {
+    const frame = document.createElement("div");
+    frame.className = "completionPhoto";
+    const photo = photoElement(currentGirl, p);
+    if (photo instanceof HTMLImageElement) {
+      photo.onclick = () => openPhotoViewer(photo.src, "Photo");
+      photo.addEventListener("load", layoutCompletionPhotos, { once: true });
+    }
+    frame.appendChild(photo);
+    photos.appendChild(frame);
+    photoFrames.push(frame);
+  }
+
+  function layoutCompletionPhotos() {
+    if (!photoFrames.length) return;
+    const columns = Math.min(3, photoFrames.length);
+    for (let start = 0; start < photoFrames.length; start += columns) {
+      const row = photoFrames.slice(start, start + columns);
+      const ratios = row.map(frame => {
+        const image = frame.querySelector("img");
+        return image?.naturalWidth && image.naturalHeight
+          ? image.naturalWidth / image.naturalHeight
+          : 2 / 3;
+      });
+      const cellWidth = photos.clientWidth / 3;
+      const rowHeight = Math.min(450, cellWidth / Math.max(...ratios));
+      row.forEach((frame, index) => {
+        frame.style.width = `${rowHeight * ratios[index]}px`;
+        frame.style.height = `${rowHeight}px`;
+      });
+    }
+  }
+
+  layoutCompletionPhotos();
+  showScreen("completionScreen");
+}
+
+function openPhotoViewer(src, alt) {
+  const viewer = $("photoViewer");
+  const image = $("photoViewerImage");
+  image.src = src;
+  image.alt = alt;
+  viewer.hidden = false;
+  $("photoViewerClose").focus();
+}
+
+function closePhotoViewer() {
+  $("photoViewer").hidden = true;
+  $("photoViewerImage").removeAttribute("src");
+}
+
+$("photoViewer").onclick = closePhotoViewer;
+$("photoViewerClose").onclick = closePhotoViewer;
+addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("photoViewer").hidden) {
+    closePhotoViewer();
+  }
+});
+
+function showGameOverScreen() {
+  running = false;
+  $("gameOverTitle").textContent = GAME_SETTINGS.lives.gameOverTitle;
+  $("gameOverNewGameBtn").textContent = GAME_SETTINGS.lives.newGameButtonText;
+  $("gameOverBackBtn").textContent = GAME_SETTINGS.lives.mainMenuButtonText;
+  $("gameOverScoreValue").textContent = String(score);
+  $("gameOverPhotoWrap").replaceChildren();
+  const photo = photoElement(currentGirl, Math.max(0, unlockedCount - 1));
+  photo.id = "gameOverPhoto";
+  $("gameOverPhotoWrap").appendChild(photo);
+  showScreen("gameOverScreen");
+}
+
+function handleMissedBottle() {
+  if (!livesEnabled) return;
+
+  livesRemaining--;
+  updateLivesDisplay();
+  if (livesRemaining <= 0) {
+    showGameOverScreen();
+  }
+}
+
+function updateLivesDisplay() {
+  const lives = $("lives");
+  lives.replaceChildren();
+  lives.setAttribute(
+    "aria-label",
+    `Lives remaining: ${livesRemaining} of ${GAME_SETTINGS.lives.count}`
+  );
+  for (let life = 0; life < livesRemaining; life++) {
+    const bottle = document.createElement("img");
+    bottle.className = "life-bottle";
+    bottle.src = GAME_SETTINGS.lifeBottleImagePath;
+    bottle.alt = "";
+    bottle.setAttribute("aria-hidden", "true");
+    lives.appendChild(bottle);
+  }
+}
+
+function spawnItem() {
+  const levelSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+  items.push({
+    x: 30 + Math.random() * (W - 90),
+    y: -80,
+    beer: getNextBeerImage(),
+    speed: (GAME_SETTINGS.beerSpeedMinimum +
+      Math.random() * GAME_SETTINGS.beerSpeedRandomRange +
+      score * GAME_SETTINGS.beerSpeedPerPoint) * levelSpeedMultiplier,
+  });
+}
+
+function getNextBeerImage() {
+  if (beerSpawnIndex >= beerSpawnOrder.length) {
+    beerSpawnOrder = beerImages.map((_, index) => index);
+    for (let index = beerSpawnOrder.length - 1; index > 0; index--) {
+      const otherIndex = Math.floor(Math.random() * (index + 1));
+      [beerSpawnOrder[index], beerSpawnOrder[otherIndex]] = [beerSpawnOrder[otherIndex], beerSpawnOrder[index]];
+    }
+    beerSpawnIndex = 0;
+  }
+  return beerImages[beerSpawnOrder[beerSpawnIndex++]];
+}
+
+function drawBottle(x, y) {
+  ctx.fillStyle = "#2e8b3a";
+  ctx.fillRect(x + 8, y + 30, 36, 80);      
+  ctx.fillRect(x + 18, y, 16, 36);          
+  ctx.fillStyle = "#d8c27a";
+  ctx.fillRect(x + 8, y + 60, 36, 28);     
+  ctx.fillStyle = "#b8860b";
+  ctx.fillRect(x + 16, y - 6, 20, 10);    
+}
+
+function drawFallingItem(item) {
+  if (item.beer.renderedImage) {
+    ctx.drawImage(
+      item.beer.renderedImage,
+      item.x + 26 - item.beer.renderedWidth / 2,
+      item.y + 59 - item.beer.renderedHeight / 2
+    );
+  } else {
+    drawBottle(item.x, item.y);
+  }
+}
+
+function drawCrate() {
+  const y = H - crate.h - 10;
+  if (renderedCatcherImage) {
+    ctx.drawImage(renderedCatcherImage, crate.x, y);
+    return;
+  }
+
+  ctx.fillStyle = "#2e8b3a"; ctx.fillRect(crate.x, y, crate.w, crate.h);
+  ctx.fillStyle = "#b8860b"; ctx.fillRect(crate.x, y, crate.w, 16);
+  ctx.fillStyle = "#d8c27a"; ctx.font = "bold 28px Arial"; ctx.textAlign = "center";
+  ctx.fillText("CATCH!", crate.x + crate.w / 2, y + 64);
+}
+
+function gameLoop(now) {
+  if (!running) return;
+  if (now < photoPauseUntil) {
+    lastTime = now;
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (keys.ArrowLeft  || keys.a) crate.x -= GAME_SETTINGS.crateSpeed * dt;
+  if (keys.ArrowRight || keys.d) crate.x += GAME_SETTINGS.crateSpeed * dt;
+  crate.x = Math.max(0, Math.min(W - crate.w, crate.x));
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnItem();
+    spawnTimer = Math.max(
+      GAME_SETTINGS.minimumSpawnDelay,
+      GAME_SETTINGS.firstSpawnDelay - score * GAME_SETTINGS.spawnDelayReductionPerPoint
+    );
+  }
+
+  const crateTop = H - crate.h - 10;
+  items = items.filter(item => {
+    if (!running) return false;
+    if (photoPauseUntil > now) return true;
+    item.y += item.speed * dt;
+
+    const caught = item.y + 110 >= crateTop && item.y < crateTop + 40 &&
+                   item.x + 50 > crate.x && item.x < crate.x + crate.w;
+    if (caught) {
+      addScore(GAME_SETTINGS.bottlePoints);
+      return false;
+    }
+    if (item.y >= crateTop + 40) {
+      handleMissedBottle();
+      return false;
+    }
+    return true;
+  });
+  if (!running) return;
+
+  ctx.clearRect(0, 0, W, H);
+  items.forEach(drawFallingItem);
+  drawCrate();
+
+  requestAnimationFrame(gameLoop);
+}
+
+function addScore(points) {
+  score += points;
+  $("score").textContent = `${score}`;
+
+  const target = unlockPoints[unlockedCount - 1];
+  if (target !== undefined && score >= target) {
+    const previousSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+    unlockedCount++;
+    const newSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+    items.forEach(item => {
+      item.speed *= newSpeedMultiplier / previousSpeedMultiplier;
+    });
+    if (unlockedCount >= currentGirl.photos.length) {
+      showCompletionScreen();
+      return;
+    }
+    updateSidePanel(unlockedCount - 1);     // show the new photo straight away
+    photoPauseUntil = performance.now() + Math.max(0, GAME_SETTINGS.photoChangePauseSeconds) * 1000;
+    Object.keys(keys).forEach(key => { keys[key] = false; });
+  }
+}
+
+addEventListener("keydown", e => {
+  if (performance.now() >= photoPauseUntil) keys[e.key] = true;
+});
+addEventListener("keyup",   e => keys[e.key] = false);
+
+function moveCrateToPointer(e) {
+  if (performance.now() < photoPauseUntil) return;
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  crate.x = (clientX - rect.left) * (W / rect.width) - crate.w / 2;
+}
+canvas.addEventListener("mousemove", moveCrateToPointer);
+canvas.addEventListener("touchstart", moveCrateToPointer);
+canvas.addEventListener("touchmove", e => { e.preventDefault(); moveCrateToPointer(e); }, { passive: false });
+
+$("backBtn").onclick = () => { running = false; buildChooseScreen(); showScreen("chooseScreen"); };
+$("completionBackBtn").onclick = () => { buildChooseScreen(); showScreen("chooseScreen"); };
+$("gameOverNewGameBtn").onclick = () => startGame(currentGirlIndex);
+$("gameOverBackBtn").onclick = () => { buildChooseScreen(); showScreen("chooseScreen"); };
+
+
+initializeSettings();
+</script>
+</body>
+</html>
