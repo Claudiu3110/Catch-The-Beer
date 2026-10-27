@@ -1,4 +1,4 @@
-Changelog 1.02
+Changelog 1.0.2
 
 -- Organised the game into separate CSS and JavaScript folders to make the code easier to manage.
 
