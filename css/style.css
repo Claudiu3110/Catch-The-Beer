@@ -1,0 +1,651 @@
+:root {
+  color-scheme: light;
+  --page-background: #2e8b3a;
+  --stage-background: #2e8b3a;
+  --panel-background: #fff;
+  --surface-background: #fff;
+  --surface-muted: #f1f1f1;
+  --surface-border: #e2e2e2;
+  --main-text: #202020;
+  --secondary-text: #666;
+  --accent-color: #2e8b3a;
+  --accent-hover: #256f2e;
+  --title-text: #fff;
+  --button-background: #fff;
+  --button-hover: #f1f1f1;
+  --button-text: #256f2e;
+  --frame-highlight: var(--panel-background);
+  --frame-middle: var(--stage-background);
+  --canvas-highlight: #e8f2e9;
+  --canvas-middle: #cfe3d1;
+  --canvas-base: #b8d9bb;
+  --input-border: #ddd;
+  --playfield-pattern: rgba(46, 139, 58, .055);
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--page-background);
+  color: var(--main-text);
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#viewportBeerBackground {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#viewportBeerBackground[hidden] {
+  display: none;
+}
+
+#viewportBeerBackground img {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center center;
+  background: transparent;
+  color: var(--main-text);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.screen.active {
+  display: block;
+  animation: screen-enter 0.2s ease-out both;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.frame {
+  display: none;
+}
+
+h1 {
+  margin: 0;
+  text-align: center;
+  color: var(--title-text);
+  font-size: 72px;
+  letter-spacing: 0;
+}
+
+button {
+  background: var(--button-background);
+  color: var(--button-text);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: var(--button-hover);
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(1px) scale(.98);
+}
+
+#githubLink {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #fff;
+  border: 0;
+  border-radius: 0;
+}
+
+#githubLink:hover {
+  background: transparent;
+  transform: none;
+}
+
+#githubLink:active {
+  transform: none;
+}
+
+#githubLink svg {
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+}
+
+#chooseTitle {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+}
+
+#cards {
+  position: absolute;
+  top: 200px;
+  bottom: 80px;
+  left: 80px;
+  right: 80px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 430px));
+  justify-content: center;
+  align-content: start;
+  gap: 24px 32px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+
+#cards::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  width: 430px;
+  background: var(--panel-background);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  color: var(--main-text);
+  box-sizing: border-box;
+  cursor: pointer;
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(0,0,0,.12);
+}
+
+.card img, .card .ph {
+  width: 100%;
+  height: 560px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  background: var(--surface-muted);
+}
+
+#menuTagline {
+  position: absolute;
+  color: var(--title-text);
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+#settingsBtn {
+  position: absolute;
+  top: 44px;
+  left: 80px;
+  font-size: 22px;
+}
+
+#settingsBtn:hover {
+  background: var(--button-hover);
+}
+
+#settingsTitle {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+}
+
+#settingsTabs {
+  position: absolute;
+  top: 170px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.settingsTab {
+  font-size: 26px;
+  padding: 12px 36px;
+  background: transparent;
+  color: var(--title-text);
+  border: 2px solid rgba(255, 255, 255, .6);
+}
+
+.settingsTab:hover {
+  background: rgba(255, 255, 255, .15);
+}
+
+.settingsTab.active {
+  background: var(--button-background);
+  color: var(--button-text);
+  border-color: var(--button-background);
+}
+
+.settingsTab.active:hover {
+  background: var(--button-hover);
+}
+
+.settingsPanel {
+  position: absolute;
+  top: 270px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.settingsPanel[hidden] {
+  display: none;
+}
+
+.settingsPanel label {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--title-text);
+}
+
+#musicTrackSelect,
+#languageSelect {
+  min-width: 240px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-background);
+  color: var(--main-text);
+  font-size: 18px;
+}
+
+#musicTrackSelect option,
+#languageSelect option {
+  font-size: 18px;
+}
+
+#musicVolume {
+  width: 300px;
+  accent-color: var(--accent-color);
+}
+
+#settingsBackBtn {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: var(--secondary-text);
+  font-size: 36px;
+  text-align: center;
+}
+
+#gameCanvas {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 1360px;
+  height: 1032px;
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle, var(--playfield-pattern) 1.5px, transparent 2px) 0 0 / 44px 44px,
+    linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.55);
+}
+
+#hud {
+  position: absolute;
+  left: 1400px;
+  top: 24px;
+  width: 496px;
+  height: 1032px;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  padding: 24px;
+  color: var(--main-text);
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+#score {
+  position: absolute;
+  right: 574px;
+  top: 52px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 46px;
+  font-weight: bold;
+  color: #d71920;
+  z-index: 1;
+}
+
+#lives {
+  position: absolute;
+  left: 38px;
+  top: 52px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 1;
+}
+
+#lives[hidden] {
+  display: none;
+}
+
+.life-bottle {
+  display: block;
+  width: 34px;
+  height: 110px;
+  object-fit: contain;
+}
+
+#mainPhoto {
+  width: 100%;
+  height: 760px;
+  object-fit: cover;
+  background: var(--panel-background);
+  border-radius: 14px;
+  display: block;
+  box-shadow: 0 6px 16px rgba(0,0,0,.1);
+}
+
+#mainPhoto.ph {
+  height: 760px;
+}
+
+#backBtn {
+  margin-top: 48px;
+  font-size: 26px;
+  padding: 14px 42px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#toast {
+  position: absolute;
+  left: 700px;
+  top: 420px;
+  transform: translateX(-50%);
+  background: #202020;
+  color: #fff;
+  padding: 24px 40px;
+  border-radius: 10px;
+  font-size: 42px;
+  font-weight: bold;
+  display: none;
+}
+
+#completionTitle {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  font-size: 68px;
+}
+
+#completionMessage {
+  position: absolute;
+  top: 145px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 30px;
+  color: var(--title-text);
+}
+
+#completionPhotos {
+  position: absolute;
+  top: 220px;
+  bottom: 125px;
+  left: 70px;
+  right: 70px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  justify-items: center;
+  gap: 22px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#completionPhotos::-webkit-scrollbar {
+  display: none;
+}
+
+.completionPhoto {
+  width: auto;
+  max-width: 100%;
+  height: 450px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--panel-background);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+  transition: 0.2s;
+}
+
+.completionPhoto:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(0,0,0,.12);
+}
+
+.completionPhoto img, .completionPhoto .ph {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: zoom-in;
+  display: block;
+}
+
+#photoViewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, .92);
+  cursor: zoom-out;
+}
+
+#photoViewer[hidden] {
+  display: none;
+}
+
+#photoViewer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+#photoViewerClose {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  background: var(--button-background);
+  color: var(--button-text);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#photoViewerClose:hover {
+  background: var(--button-hover);
+}
+
+#completionBackBtn {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#gameOverPanel {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 1360px;
+  height: 1032px;
+  padding: 0;
+  box-sizing: border-box;
+  transform: none;
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+#gameOverTitle {
+  position: absolute;
+  top: 245px;
+  left: 0;
+  right: 0;
+  color: var(--accent-color);
+  font-size: 118px;
+  letter-spacing: 3px;
+  text-shadow: 0 4px 0 rgba(46,139,58,.12);
+}
+
+#gameOverScore {
+  position: absolute;
+  top: 590px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-color);
+}
+
+#gameOverScoreLabel {
+  font-size: 24px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  opacity: .75;
+}
+
+#gameOverScoreValue {
+  font-size: 76px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+#gameOverActions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 75px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+#gameOverActions button {
+  min-width: 240px;
+  font-size: 26px;
+}
+
+#gameOverPhotoPanel {
+  position: absolute;
+  top: 24px;
+  left: 1400px;
+  width: 496px;
+  height: 1032px;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(12,55,22,.18);
+}
+
+#gameOverPhotoWrap {
+  width: 100%;
+  height: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel-background);
+  box-shadow: 0 10px 24px rgba(0,0,0,.14);
+}
+
+#gameOverPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}

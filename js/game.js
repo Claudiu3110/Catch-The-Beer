@@ -1,0 +1,493 @@
+const GAME_SETTINGS = {
+
+  standardGirls: [
+    {
+      folder: "misc/photos/ec",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/lg",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/na",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/ms",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/lc",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/fm",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/lr",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/sb",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/af",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+  ],
+
+  menuTagline: {
+    fontSize: 64,
+    angle: 45,
+    top: 8,
+    left: 1530,
+    width: 500,
+  },
+
+  menuBeerBackground: {
+    opacity: 0.42,
+    placements: [
+      { left: 4, top: 12, angle: -12 }, { left: 18, top: 72, angle: 12 },
+      { left: 29, top: 8, angle: -8 }, { left: 43, top: 93, angle: 14 },
+      { left: 55, top: 11, angle: 10 }, { left: 68, top: 79, angle: -12 },
+      { left: 82, top: 9, angle: -14 }, { left: 96, top: 68, angle: 8 },
+      { left: 12, top: 39, angle: 14 }, { left: 37, top: 54, angle: -8 },
+      { left: 74, top: 43, angle: 12 }, { left: 91, top: 92, angle: -10 },
+      { left: 7, top: 81, angle: 7 }, { left: 91, top: 35, angle: 15 },
+    ],
+  },
+  catcherImagePath: "misc/photos/catcher.png",
+  lifeBottleImagePath: "misc/photos/beer-red.png",
+  catcherWidth: 210,
+  catcherHeight: 164,
+  crateSpeed: 900,
+  beerSpeedMinimum: 200,
+  beerSpeedRandomRange: 80,
+  beerSpeedPerPoint: 3,
+  speedIncreasePerPhoto: 0.5,
+
+  photoChangePauseSeconds: 4,
+  firstSpawnDelay: 1.5,
+  minimumSpawnDelay: 0.6,
+  spawnDelayReductionPerPoint: 0.08,
+
+  lives: {
+    enabled: true,
+    count: 3,
+  },
+
+
+  beerImages: [
+    { path: "misc/photos/beer.png", width: 250, height: 450 },
+    { path: "misc/photos/beer2.png", width: 100, height: 150 },
+    { path: "misc/photos/beer3.png", width: 80, height: 150 },
+    { path: "misc/photos/beer4.png", width: 100, height: 150 },
+    { path: "misc/photos/beerbig.png", width: 100, height: 150 },
+  ],
+
+  photoUnlockPoints: [10, 35, 70, 100, 150, 220, 270, 350],
+  bottlePoints: 1,
+
+
+  mainMusic: {
+    id: "ochiitai",
+    name: "Ochii Tai",
+    src: "misc/music/ochiitai.mp3",
+  },
+
+  additionalMusic: [
+    { id: "inimamaiars", name: "La inima m-ai ars", src: "misc/music/inimamaiars.mp3" },
+    { id: "parroscat", name: "Fata cu par roscat", src: "misc/music/parroscat.mp3" },
+    { id: "dragostedintei", name: "Dragoste de intei", src: "misc/music/dragostedintei.mp3" },
+    { id: "haiinmercedes", name: "Hai in Mercedes", src: "misc/music/haiinmercedes.mp3" },
+    { id: "jumatatetujumatat", name: "Jumatate tu jumatate eu", src: "misc/music/jumatatetujumatateeu.mp3" },
+    { id: "nupottraifaratine", name: "Nu pot trai fara tine", src: "misc/music/nupottraifaratine.mp3" },
+    { id: "saiubestidouafemei", name: "Sa iubesti doua femei", src: "misc/music/saiubestidouafemei.mp3" },
+    { id: "saruptlantudeiubire", name: "S-a rupt lantul de iubire", src: "misc/music/saruptlantudeiubire.mp3" },
+
+  ],
+};
+
+
+const TRANSLATIONS = {
+  ro: {
+    pageTitle: "Prinde Berea",
+    menuTitle: "Alege o fata",
+    menuTagline: "Dezbraca-ne!",
+    settings: "Setari",
+    tabDisplay: "Afisare",
+    tabMusic: "Muzica",
+    language: "Limba",
+    music: "Muzica",
+    volume: "Volum",
+    off: "Oprit",
+    backToMenu: "Inapoi la meniu",
+    mainMenu: "Meniu principal",
+    congratulations: "Felicitari!",
+    completionMessage: "Ai deblocat toate pozele!",
+    backToGirls: "Inapoi la fete",
+    gameOver: "GAME OVER",
+    beersCaught: "Beri prinse",
+    newGame: "Joc nou",
+    close: "Inchide",
+    githubLabel: "Viziteaza Claudiu3110 pe GitHub",
+    photoViewerLabel: "Poza pe tot ecranul",
+    closePhotoLabel: "Inchide poza",
+    photo: "Poza",
+    livesRemaining: (remaining, total) => `Vieti ramase: ${remaining} din ${total}`,
+    persistenceError: "Pusca sistemu boss",
+  },
+  en: {
+    pageTitle: "Catch the Beer",
+    menuTitle: "Choose a girl",
+    menuTagline: "Undress us!",
+    settings: "Settings",
+    tabDisplay: "Display",
+    tabMusic: "Music",
+    language: "Language",
+    music: "Music",
+    volume: "Volume",
+    off: "Off",
+    backToMenu: "Back to menu",
+    mainMenu: "Main menu",
+    congratulations: "Congratulations!",
+    completionMessage: "You unlocked all the photos!",
+    backToGirls: "Back to girls",
+    gameOver: "GAME OVER",
+    beersCaught: "Beers caught",
+    newGame: "New game",
+    close: "Close",
+    githubLabel: "Visit Claudiu3110 on GitHub",
+    photoViewerLabel: "Full-screen photo",
+    closePhotoLabel: "Close full-screen photo",
+    photo: "Photo",
+    livesRemaining: (remaining, total) => `Lives remaining: ${remaining} of ${total}`,
+    persistenceError: "The system broke, boss",
+  },
+};
+
+let currentLanguage = "ro";
+
+function t(key, ...args) {
+  const value = TRANSLATIONS[currentLanguage]?.[key] ?? TRANSLATIONS.ro[key] ?? key;
+  return typeof value === "function" ? value(...args) : value;
+}
+
+function isKnownLanguage(code) {
+  return Object.prototype.hasOwnProperty.call(TRANSLATIONS, code);
+}
+
+const $ = id => document.getElementById(id);
+
+
+
+function cloneGirls(source) {
+  return source.map(girl => {
+    const photos = Array.isArray(girl.photos)
+      ? [...girl.photos]
+      : girl.photoNames.map(photoName => {
+        const folder = (girl.folder || "").replace(/\\/g, "/").replace(/\/+$/, "");
+        return folder ? `${folder}/${photoName}` : photoName;
+      });
+    return { photos };
+  });
+}
+
+let girls = cloneGirls(GAME_SETTINGS.standardGirls);
+
+
+
+const beerImages = GAME_SETTINGS.beerImages.map(({ path, width, height }) => {
+  const image = new Image();
+  const beer = { image, width, height, renderedImage: null, renderedWidth: 0, renderedHeight: 0 };
+  image.onload = () => {
+    const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+    const renderedImage = document.createElement("canvas");
+    renderedImage.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    renderedImage.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const renderedContext = renderedImage.getContext("2d");
+    if (!renderedContext) {
+      console.error(`Could not prepare beer image for rendering: ${path}`);
+      return;
+    }
+    renderedContext.drawImage(image, 0, 0, renderedImage.width, renderedImage.height);
+    beer.renderedImage = renderedImage;
+    beer.renderedWidth = renderedImage.width;
+    beer.renderedHeight = renderedImage.height;
+  };
+  image.onerror = () => console.error(`Could not load beer image: ${path}`);
+  image.src = path;
+  return beer;
+});
+
+const catcherImage = new Image();
+catcherImage.onerror = () => console.error(`Could not load catcher image: ${GAME_SETTINGS.catcherImagePath}`);
+let renderedCatcherImage;
+catcherImage.onload = () => {
+  const image = document.createElement("canvas");
+  image.width = GAME_SETTINGS.catcherWidth;
+  image.height = GAME_SETTINGS.catcherHeight;
+  const imageContext = image.getContext("2d");
+  if (!imageContext) {
+    console.error(`Could not prepare catcher image for rendering: ${GAME_SETTINGS.catcherImagePath}`);
+    return;
+  }
+  imageContext.imageSmoothingQuality = "high";
+  imageContext.drawImage(catcherImage, 0, 0, image.width, image.height);
+  renderedCatcherImage = image;
+};
+if (GAME_SETTINGS.catcherImagePath) catcherImage.src = GAME_SETTINGS.catcherImagePath;
+
+
+
+let unlockPoints = [...GAME_SETTINGS.photoUnlockPoints];
+
+function getPhotoCount(girl) {
+  if (Array.isArray(girl.photos)) return girl.photos.length;
+  return Array.isArray(girl.photoNames) ? girl.photoNames.length : 0;
+}
+
+function getMaxPhotoCount(girlsList) {
+  return girlsList.reduce((maximum, girl) => Math.max(maximum, getPhotoCount(girl)), 0);
+}
+
+function ensureUnlockPoints(photoCount) {
+  while (unlockPoints.length < Math.max(0, photoCount - 1)) {
+    const previousPoint = unlockPoints.length
+      ? unlockPoints[unlockPoints.length - 1]
+      : 0;
+    unlockPoints.push(previousPoint + 15);
+  }
+}
+
+ensureUnlockPoints(getMaxPhotoCount(GAME_SETTINGS.standardGirls));
+
+
+const canvas = $("gameCanvas");
+const ctx = canvas.getContext("2d");
+const W = 1340, H = 1012;
+
+function updateCanvasResolution() {
+  const scale = Math.min(1, innerWidth / 1920 * devicePixelRatio, innerHeight / 1080 * devicePixelRatio);
+  canvas.width = Math.max(1, Math.round(W * scale));
+  canvas.height = Math.max(1, Math.round(H * scale));
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+}
+
+
+let currentGirl, currentGirlIndex, unlockedCount, score, items, crate, running, lastTime, spawnTimer, livesRemaining;
+let beerSpawnOrder = [];
+let beerSpawnIndex = 0;
+let photoPauseUntil = 0;
+const keys = {};
+
+function startGame(girlIndex) {
+  currentGirlIndex = girlIndex;
+  currentGirl   = girls[girlIndex];
+  ensureUnlockPoints(currentGirl.photos.length);
+  unlockedCount = 1;                       
+  score         = 0;
+  livesRemaining = GAME_SETTINGS.lives.count;
+  items         = [];
+  crate         = {
+    x: W / 2 - GAME_SETTINGS.catcherWidth / 2,
+    w: GAME_SETTINGS.catcherWidth,
+    h: GAME_SETTINGS.catcherHeight,
+  };
+  spawnTimer    = 0;
+  photoPauseUntil = 0;
+  running       = true;
+  lastTime      = performance.now();
+
+  $("score").textContent = "0";
+  $("lives").hidden = !livesEnabled;
+  updateLivesDisplay();
+  showScreen("gameScreen");
+  updateSidePanel(0);
+  requestAnimationFrame(gameLoop);
+}
+
+
+function handleMissedBottle() {
+  if (!livesEnabled) return;
+
+  livesRemaining--;
+  updateLivesDisplay();
+  if (livesRemaining <= 0) {
+    showGameOverScreen();
+  }
+}
+
+function updateLivesDisplay() {
+  const lives = $("lives");
+  lives.replaceChildren();
+  lives.setAttribute(
+    "aria-label",
+    t("livesRemaining", livesRemaining, GAME_SETTINGS.lives.count)
+  );
+  for (let life = 0; life < livesRemaining; life++) {
+    const bottle = document.createElement("img");
+    bottle.className = "life-bottle";
+    bottle.src = GAME_SETTINGS.lifeBottleImagePath;
+    bottle.alt = "";
+    bottle.setAttribute("aria-hidden", "true");
+    lives.appendChild(bottle);
+  }
+}
+
+
+function spawnItem() {
+  const levelSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+  items.push({
+    x: 30 + Math.random() * (W - 90),
+    y: -80,
+    beer: getNextBeerImage(),
+    speed: (GAME_SETTINGS.beerSpeedMinimum +
+      Math.random() * GAME_SETTINGS.beerSpeedRandomRange +
+      score * GAME_SETTINGS.beerSpeedPerPoint) * levelSpeedMultiplier,
+  });
+}
+
+function getNextBeerImage() {
+  if (beerSpawnIndex >= beerSpawnOrder.length) {
+    beerSpawnOrder = beerImages.map((_, index) => index);
+    for (let index = beerSpawnOrder.length - 1; index > 0; index--) {
+      const otherIndex = Math.floor(Math.random() * (index + 1));
+      [beerSpawnOrder[index], beerSpawnOrder[otherIndex]] = [beerSpawnOrder[otherIndex], beerSpawnOrder[index]];
+    }
+    beerSpawnIndex = 0;
+  }
+  return beerImages[beerSpawnOrder[beerSpawnIndex++]];
+}
+
+
+function drawBottle(x, y) {
+  ctx.fillStyle = "#2e8b3a";
+  ctx.fillRect(x + 8, y + 30, 36, 80);
+  ctx.fillRect(x + 18, y, 16, 36);
+  ctx.fillStyle = "#d8c27a";
+  ctx.fillRect(x + 8, y + 60, 36, 28);
+  ctx.fillStyle = "#b8860b";
+  ctx.fillRect(x + 16, y - 6, 20, 10);
+}
+
+function drawFallingItem(item) {
+  if (item.beer.renderedImage) {
+    ctx.drawImage(
+      item.beer.renderedImage,
+      item.x + 26 - item.beer.renderedWidth / 2,
+      item.y + 59 - item.beer.renderedHeight / 2
+    );
+  } else {
+    drawBottle(item.x, item.y);
+  }
+}
+
+function drawCrate() {
+  const y = H - crate.h - 10;
+  if (renderedCatcherImage) {
+    ctx.drawImage(renderedCatcherImage, crate.x, y);
+    return;
+  }
+
+  ctx.fillStyle = "#2e8b3a"; ctx.fillRect(crate.x, y, crate.w, crate.h);
+  ctx.fillStyle = "#b8860b"; ctx.fillRect(crate.x, y, crate.w, 16);
+  ctx.fillStyle = "#d8c27a"; ctx.font = "bold 28px Arial"; ctx.textAlign = "center";
+  ctx.fillText("CATCH!", crate.x + crate.w / 2, y + 64);
+}
+
+
+function gameLoop(now) {
+  if (!running) return;
+  if (now < photoPauseUntil) {
+    lastTime = now;
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (keys.ArrowLeft  || keys.a) crate.x -= GAME_SETTINGS.crateSpeed * dt;
+  if (keys.ArrowRight || keys.d) crate.x += GAME_SETTINGS.crateSpeed * dt;
+  crate.x = Math.max(0, Math.min(W - crate.w, crate.x));
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnItem();
+    spawnTimer = Math.max(
+      GAME_SETTINGS.minimumSpawnDelay,
+      GAME_SETTINGS.firstSpawnDelay - score * GAME_SETTINGS.spawnDelayReductionPerPoint
+    );
+  }
+
+  const crateTop = H - crate.h - 10;
+  items = items.filter(item => {
+    if (!running) return false;
+    if (photoPauseUntil > now) return true;
+    item.y += item.speed * dt;
+
+    const caught = item.y + 110 >= crateTop && item.y < crateTop + 40 &&
+                   item.x + 50 > crate.x && item.x < crate.x + crate.w;
+    if (caught) {
+      addScore(GAME_SETTINGS.bottlePoints);
+      return false;
+    }
+    if (item.y >= crateTop + 40) {
+      handleMissedBottle();
+      return false;
+    }
+    return true;
+  });
+  if (!running) return;
+
+  ctx.clearRect(0, 0, W, H);
+  items.forEach(drawFallingItem);
+  drawCrate();
+
+  requestAnimationFrame(gameLoop);
+}
+
+
+function addScore(points) {
+  score += points;
+  $("score").textContent = `${score}`;
+
+  const target = unlockPoints[unlockedCount - 1];
+  if (target !== undefined && score >= target) {
+    const previousSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+    unlockedCount++;
+    const newSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+    items.forEach(item => {
+      item.speed *= newSpeedMultiplier / previousSpeedMultiplier;
+    });
+    if (unlockedCount >= currentGirl.photos.length) {
+      showCompletionScreen();
+      return;
+    }
+    updateSidePanel(unlockedCount - 1);     
+    photoPauseUntil = performance.now() + Math.max(0, GAME_SETTINGS.photoChangePauseSeconds) * 1000;
+    Object.keys(keys).forEach(key => { keys[key] = false; });
+  }
+}
+
+function normalizeKey(key) {
+  return key.length === 1 ? key.toLowerCase() : key;
+}
+
+addEventListener("keydown", e => {
+  if (performance.now() >= photoPauseUntil) keys[normalizeKey(e.key)] = true;
+});
+addEventListener("keyup", e => { keys[normalizeKey(e.key)] = false; });
+
+function moveCrateToPointer(e) {
+  if (performance.now() < photoPauseUntil) return;
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  crate.x = (clientX - rect.left) * (W / rect.width) - crate.w / 2;
+}
+canvas.addEventListener("mousemove", moveCrateToPointer);
+canvas.addEventListener("touchstart", moveCrateToPointer);
+canvas.addEventListener("touchmove", e => { e.preventDefault(); moveCrateToPointer(e); }, { passive: false });

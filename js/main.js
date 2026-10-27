@@ -1,0 +1,3 @@
+
+fitStage();
+initializeSettings();
