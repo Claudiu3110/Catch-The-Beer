@@ -18,6 +18,6 @@ Changelog 1.0.2
 -- Fixed a bug where if you had CAPSLOCK on or you were holding down SHIFT or CTRL the catcher would bug out.
 
 
-Changelog 1.01
+Changelog 1.0.1
 
 -- Resized a photo.
