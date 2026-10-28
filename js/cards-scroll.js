@@ -1,13 +1,14 @@
 (function () {
   ['cards', 'completionPhotos'].forEach(function (containerId) {
   var COLS = 3;
-  var COOLDOWN = 800; 
+  // Wait for the .8s transition plus the last card's .24s delay.
+  var COOLDOWN = 1040;
   var cards = document.getElementById(containerId);
   if (!cards) return;
   var itemSelector = containerId === 'cards' ? '.card' : '.completionPhoto';
 
   var active = 0;
-  var locked = false;
+  var lockedUntil = 0;
 
   var dots = document.createElement('div');
   dots.id = containerId === 'cards' ? 'cardDots' : 'completionDots';
@@ -54,13 +55,12 @@
   }
 
   function goTo(next) {
-    if (locked) return;
+    if (performance.now() < lockedUntil) return;
     next = Math.max(0, Math.min(pageCount() - 1, next));
     if (next === active) return;
     active = next;
     render();
-    locked = true;
-    setTimeout(function () { locked = false; }, COOLDOWN);
+    lockedUntil = performance.now() + COOLDOWN;
   }
 
   function go(direction) { goTo(active + direction); }
@@ -72,7 +72,7 @@
 
   new MutationObserver(function () {
     active = 0;
-    locked = false;
+    lockedUntil = 0;
     render();
   }).observe(cards, { childList: true });
   render();

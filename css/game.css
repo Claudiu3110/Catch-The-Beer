@@ -1,5 +1,3 @@
-/* Screens: gameScreen, gameOverScreen */
-
 #gameOverActions button:hover {
   background: var(--panel-background);
 }
