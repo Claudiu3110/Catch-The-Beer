@@ -1,0 +1,381 @@
+/* Screen: variables, reset, stage, .screen base, buttons, corner icons, overlays (changelog, photo viewer) */
+
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@500;600;700;800&family=Kaushan+Script&display=swap");
+
+:root {
+  color-scheme: light;
+  --font-script: "Kaushan Script", "Brush Script MT", cursive;
+  --font-body: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-ui: "Inter", Arial, Helvetica, sans-serif;
+  --page-background: #2e8b3a;
+  --stage-background: #2e8b3a;
+  --panel-background: #fff;
+  --surface-background: #fff;
+  --surface-muted: #f1f1f1;
+  --surface-border: #e2e2e2;
+  --main-text: #202020;
+  --secondary-text: #666;
+  --accent-color: #2e8b3a;
+  --accent-hover: #256f2e;
+  --title-text: #fff;
+  --button-background: #fff;
+  --button-hover: #f1f1f1;
+  --button-text: #256f2e;
+  --frame-highlight: var(--panel-background);
+  --frame-middle: var(--stage-background);
+  --canvas-highlight: #e8f2e9;
+  --canvas-middle: #cfe3d1;
+  --canvas-base: #b8d9bb;
+  --input-border: #ddd;
+  --playfield-pattern: rgba(46, 139, 58, .055);
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--page-background);
+  color: var(--main-text);
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#viewportBeerBackground {
+  position: fixed;
+  inset: 0;
+  background: url("../assets/photos/misc/background.png") center / 100% 100% no-repeat;
+  filter: blur(0.4px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#viewportBeerBackground[hidden] {
+  display: none;
+}
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center center;
+  background: transparent;
+  color: var(--main-text);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.screen.active {
+  display: block;
+  animation: screen-enter 0.2s ease-out both;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.frame {
+  display: none;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  text-align: center;
+  color: var(--title-text);
+  font-size: 96px;
+  letter-spacing: 0;
+}
+
+button {
+  background: var(--button-background);
+  font-family: var(--font-ui);
+  color: var(--button-text);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  font-size: 34px;
+  font-weight: bold;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: var(--button-hover);
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(1px) scale(.98);
+}
+
+button:hover,
+button:active {
+  box-shadow: none;
+}
+
+#githubLink {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  bottom: 0;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #fff;
+  border: 0;
+  border-radius: 0;
+}
+
+#githubLink:hover {
+  background: transparent;
+  transform: translateY(-3px) scale(1.15);
+}
+
+#githubLink:active {
+  transform: translateY(0) scale(.92);
+}
+
+#githubLink svg {
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+}
+
+#changelogLink {
+  position: fixed;
+  z-index: 20;
+  left: 40px;
+  bottom: 0;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #fff;
+  border: 0;
+  border-radius: 0;
+}
+
+#changelogLink[hidden] {
+  display: none;
+}
+
+#changelogLink:hover {
+  background: transparent;
+  transform: translateY(-3px) scale(1.15);
+}
+
+#changelogLink:active {
+  transform: translateY(0) scale(.92);
+}
+
+#changelogLink svg {
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+}
+
+#settingsLink {
+  position: fixed;
+  z-index: 20;
+  left: 80px;
+  bottom: 0;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #fff;
+  border: 0;
+  border-radius: 0;
+}
+
+#settingsLink:hover {
+  background: transparent;
+  transform: translateY(-3px) scale(1.15);
+}
+
+#settingsLink:active {
+  transform: translateY(0) scale(.92);
+}
+
+#settingsLink svg {
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+}
+
+#githubLink,
+#changelogLink,
+#settingsLink {
+  transition: transform .2s ease;
+}
+
+#githubLink svg,
+#changelogLink svg,
+#settingsLink svg {
+  transition: transform .35s ease, opacity .2s ease;
+  opacity: .9;
+}
+
+#githubLink:hover svg,
+#changelogLink:hover svg,
+#settingsLink:hover svg {
+  opacity: 1;
+}
+
+.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: var(--secondary-text);
+  font-size: 36px;
+  text-align: center;
+}
+
+#changelogViewer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+#changelogViewer[hidden] {
+  display: none;
+}
+
+#changelogViewer:not([hidden]) #changelogPanel {
+  animation: screen-enter 0.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #changelogViewer:not([hidden]) #changelogPanel {
+    animation: none;
+  }
+}
+
+#changelogPanel {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 100%);
+  max-height: 100%;
+  box-sizing: border-box;
+  padding: 28px 32px;
+  background: var(--panel-background);
+  color: var(--main-text);
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+}
+
+#changelogTitle {
+  margin: 0 0 16px;
+  color: var(--accent-color);
+  font-size: 36px;
+  text-align: center;
+}
+
+#changelogText {
+  flex: 1;
+  min-height: 0;
+  margin: 0 0 20px;
+  padding: 16px;
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--surface-muted);
+  border-radius: 10px;
+  color: var(--main-text);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#changelogText::-webkit-scrollbar {
+  display: none;
+}
+
+#changelogClose {
+  align-self: center;
+  font-size: 22px;
+}
+
+#photoViewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, .92);
+  cursor: zoom-out;
+}
+
+#photoViewer[hidden] {
+  display: none;
+}
+
+#photoViewer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+#photoViewerClose {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  background: var(--button-background);
+  color: var(--button-text);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#photoViewerClose:hover {
+  background: var(--button-hover);
+}
+
+#changelogClose:hover {
+  background: var(--panel-background);
+}

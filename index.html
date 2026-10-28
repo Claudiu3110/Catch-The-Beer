@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prinde Berea</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/screen.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/game.css">
 </head>
 
 <body>
@@ -16,7 +18,7 @@
     <h1 id="chooseTitle">Alege fata</h1>
     <div id="cards"></div>
     <div id="menuTagline" aria-hidden="true">Dezbraca-ne!</div>
-    <button id="settingsBtn" type="button">Setari</button>
+    <button id="settingsBtn" type="button" hidden>Setari</button>
   </div>
 
 
@@ -61,7 +63,7 @@
     <h1 id="completionTitle">Felicitari!</h1>
     <div id="completionMessage">Ai deblocat toate pozele!</div>
     <div id="completionPhotos"></div>
-    <button id="completionBackBtn">Inapoi la fete</button>
+    <button id="completionBackBtn">Inapoi la meniu</button>
   </div>
 
   <div id="gameOverScreen" class="screen">
@@ -89,14 +91,36 @@
   </svg>
 </button>
 
+<button id="changelogLink" type="button" aria-label="Deschide istoricul modificarilor">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5ZM7 12h10v1.5H7V12Zm0 3.5h10V17H7v-1.5Z"/>
+  </svg>
+</button>
+
+<button id="settingsLink" type="button" aria-label="Deschide setarile">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6Z"/>
+  </svg>
+</button>
+
+<div id="changelogViewer" role="dialog" aria-modal="true" aria-label="Istoric modificari" hidden>
+  <div id="changelogPanel">
+    <h2 id="changelogTitle">Istoric modificari</h2>
+    <pre id="changelogText"></pre>
+    <button id="changelogClose" type="button">Inchide</button>
+  </div>
+</div>
+
 <div id="photoViewer" role="dialog" aria-modal="true" aria-label="Poza pe tot ecranul" hidden>
   <img id="photoViewerImage" alt="">
   <button id="photoViewerClose" type="button" aria-label="Inchide poza">Inchide</button>
 </div>
 
 
+<script src="js/changelog.js"></script>
 <script src="js/game.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/main.js"></script>
+<script src="js/cards-scroll.js"></script>
 </body>
 </html>

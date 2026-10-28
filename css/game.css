@@ -1,0 +1,227 @@
+/* Screens: gameScreen, gameOverScreen */
+
+#gameOverActions button:hover {
+  background: var(--panel-background);
+}
+
+#backBtn:hover {
+  background: transparent;
+}
+
+#gameCanvas {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 1360px;
+  height: 1032px;
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle, var(--playfield-pattern) 1.5px, transparent 2px) 0 0 / 44px 44px,
+    linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.55);
+}
+
+#hud {
+  position: absolute;
+  left: 1400px;
+  top: 24px;
+  width: 496px;
+  height: 1032px;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  padding: 24px;
+  color: var(--main-text);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+#score {
+  position: absolute;
+  right: 574px;
+  top: 52px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 46px;
+  font-weight: bold;
+  color: #d71920;
+  z-index: 1;
+}
+
+#lives {
+  position: absolute;
+  left: 38px;
+  top: 52px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 1;
+}
+
+#lives[hidden] {
+  display: none;
+}
+
+.life-bottle {
+  display: block;
+  width: 34px;
+  height: 110px;
+  object-fit: contain;
+}
+
+#mainPhotoWrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+#mainPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--panel-background);
+  border-radius: 14px;
+  display: block;
+  box-shadow: 0 6px 16px rgba(0,0,0,.1);
+}
+
+#mainPhoto.ph {
+  height: 100%;
+}
+
+#backBtn {
+  margin-top: 24px;
+  font-size: 34px;
+  padding: 14px 42px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#toast {
+  position: absolute;
+  left: 700px;
+  top: 420px;
+  transform: translateX(-50%);
+  background: #202020;
+  color: #fff;
+  padding: 24px 40px;
+  border-radius: 10px;
+  font-size: 42px;
+  font-weight: bold;
+  display: none;
+}
+
+#gameOverPanel {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 1360px;
+  height: 1032px;
+  padding: 0;
+  box-sizing: border-box;
+  transform: none;
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+#gameOverTitle {
+  position: absolute;
+  top: 245px;
+  left: 0;
+  right: 0;
+  color: var(--accent-color);
+  font-size: 150px;
+  letter-spacing: 3px;
+  text-shadow: 0 4px 0 rgba(46,139,58,.12);
+}
+
+#gameOverScore {
+  position: absolute;
+  top: 590px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-color);
+}
+
+#gameOverScoreLabel {
+  font-size: 24px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  opacity: .75;
+}
+
+#gameOverScoreValue {
+  font-size: 76px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+#gameOverActions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 75px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+#gameOverActions button {
+  min-width: 300px;
+  font-size: 34px;
+}
+
+#gameOverPhotoPanel {
+  position: absolute;
+  top: 24px;
+  left: 1400px;
+  width: 496px;
+  height: 1032px;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(12,55,22,.18);
+}
+
+#gameOverPhotoWrap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel-background);
+  box-shadow: 0 10px 24px rgba(0,0,0,.14);
+}
+
+#gameOverPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}

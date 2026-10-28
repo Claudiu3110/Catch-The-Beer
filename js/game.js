@@ -2,77 +2,65 @@ const GAME_SETTINGS = {
 
   standardGirls: [
     {
-      folder: "misc/photos/ec",
+      folder: "assets/photos/girls/ec",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/lg",
+      folder: "assets/photos/girls/lg",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/na",
+      folder: "assets/photos/girls/na",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/ms",
+      folder: "assets/photos/girls/ms",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/lc",
+      folder: "assets/photos/girls/lc",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/fm",
+      folder: "assets/photos/girls/fm",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/lr",
+      folder: "assets/photos/girls/lr",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/sb",
+      folder: "assets/photos/girls/sb",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/af",
+      folder: "assets/photos/girls/af",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/nk",
+      folder: "assets/photos/girls/nk",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
     {
-      folder: "misc/photos/sd",
+      folder: "assets/photos/girls/sd",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
         {
-      folder: "misc/photos/er",
+      folder: "assets/photos/girls/er",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
   ],
 
   menuTagline: {
-    fontSize: 64,
+    fontSize: 50,
     angle: 45,
-    top: 8,
-    left: 1530,
-    width: 500,
+    top: 180,
+    left: 1590,
+    width: 330,
   },
 
-  menuBeerBackground: {
-    opacity: 0.42,
-    placements: [
-      { left: 4, top: 12, angle: -12 }, { left: 18, top: 72, angle: 12 },
-      { left: 29, top: 8, angle: -8 }, { left: 43, top: 93, angle: 14 },
-      { left: 55, top: 11, angle: 10 }, { left: 68, top: 79, angle: -12 },
-      { left: 82, top: 9, angle: -14 }, { left: 96, top: 68, angle: 8 },
-      { left: 12, top: 39, angle: 14 }, { left: 37, top: 54, angle: -8 },
-      { left: 74, top: 43, angle: 12 }, { left: 91, top: 92, angle: -10 },
-      { left: 7, top: 81, angle: 7 }, { left: 91, top: 35, angle: 15 },
-    ],
-  },
-  catcherImagePath: "misc/photos/catcher.png",
-  lifeBottleImagePath: "misc/photos/beer-red.png",
+  catcherImagePath: "assets/photos/misc/catcher.png",
+  lifeBottleImagePath: "assets/photos/misc/beer-red.png",
   catcherWidth: 210,
   catcherHeight: 164,
   crateSpeed: 900,
@@ -93,11 +81,11 @@ const GAME_SETTINGS = {
 
 
   beerImages: [
-    { path: "misc/photos/beer.png", width: 250, height: 450 },
-    { path: "misc/photos/beer2.png", width: 100, height: 150 },
-    { path: "misc/photos/beer3.png", width: 80, height: 150 },
-    { path: "misc/photos/beer4.png", width: 100, height: 150 },
-    { path: "misc/photos/beerbig.png", width: 100, height: 150 },
+    { path: "assets/photos/misc/beer.png", width: 250, height: 450 },
+    { path: "assets/photos/misc/beer2.png", width: 100, height: 150 },
+    { path: "assets/photos/misc/beer3.png", width: 80, height: 150 },
+    { path: "assets/photos/misc/beer4.png", width: 100, height: 150 },
+    { path: "assets/photos/misc/beerbig.png", width: 100, height: 150 },
   ],
 
   photoUnlockPoints: [10, 35, 70, 100, 150, 220, 270, 350],
@@ -111,14 +99,15 @@ const GAME_SETTINGS = {
   },
 
   additionalMusic: [
-    { id: "inimamaiars", name: "La inima m-ai ars", src: "misc/music/inimamaiars.mp3" },
-    { id: "parroscat", name: "Fata cu par roscat", src: "misc/music/parroscat.mp3" },
-    { id: "dragostedintei", name: "Dragoste de intei", src: "misc/music/dragostedintei.mp3" },
-    { id: "haiinmercedes", name: "Hai in Mercedes", src: "misc/music/haiinmercedes.mp3" },
-    { id: "jumatatetujumatat", name: "Jumatate tu jumatate eu", src: "misc/music/jumatatetujumatateeu.mp3" },
-    { id: "nupottraifaratine", name: "Nu pot trai fara tine", src: "misc/music/nupottraifaratine.mp3" },
-    { id: "saiubestidouafemei", name: "Sa iubesti doua femei", src: "misc/music/saiubestidouafemei.mp3" },
-    { id: "saruptlantudeiubire", name: "S-a rupt lantul de iubire", src: "misc/music/saruptlantudeiubire.mp3" },
+    { id: "inimamaiars", name: "La inima m-ai ars", src: "assets/music/inimamaiars.mp3" },
+    { id: "parroscat", name: "Fata cu par roscat", src: "assets/music/parroscat.mp3" },
+    { id: "dragostedintei", name: "Dragoste de intei", src: "assets/music/dragostedintei.mp3" },
+    { id: "haiinmercedes", name: "Hai in Mercedes", src: "assets/music/haiinmercedes.mp3" },
+    { id: "jumatatetujumatat", name: "Jumatate tu jumatate eu", src: "assets/music/jumatatetujumatateeu.mp3" },
+    { id: "nupottraifaratine", name: "Nu pot trai fara tine", src: "assets/music/nupottraifaratine.mp3" },
+    { id: "saiubestidouafemei", name: "Sa iubesti doua femei", src: "assets/music/saiubestidouafemei.mp3" },
+    { id: "dalibomba", name: "Dali Bomba", src: "assets/music/dalibomba.mp3" },
+    { id: "multabranzatelemea", name: "Multa branza telemea", src: "assets/music/multabranzatelemea.mp3" },
 
   ],
 };
@@ -137,15 +126,20 @@ const TRANSLATIONS = {
     volume: "Volum",
     off: "Oprit",
     backToMenu: "Inapoi la meniu",
+    back: "Inapoi",
+    resumeGame: "Continua jocul",
     mainMenu: "Meniu principal",
     congratulations: "Felicitari!",
     completionMessage: "Ai deblocat toate pozele!",
-    backToGirls: "Inapoi la fete",
+    backToGirls: "Inapoi la meniu",
     gameOver: "GAME OVER",
     beersCaught: "Beri prinse",
     newGame: "Joc nou",
     close: "Inchide",
     githubLabel: "Viziteaza Claudiu3110 pe GitHub",
+    changelogLabel: "Deschide istoricul modificarilor",
+    changelogTitle: "Istoric modificari",
+    changelogLoading: "Se incarca...",
     photoViewerLabel: "Poza pe tot ecranul",
     closePhotoLabel: "Inchide poza",
     photo: "Poza",
@@ -164,15 +158,20 @@ const TRANSLATIONS = {
     volume: "Volume",
     off: "Off",
     backToMenu: "Back to menu",
+    back: "Back",
+    resumeGame: "Resume game",
     mainMenu: "Main menu",
     congratulations: "Congratulations!",
     completionMessage: "You unlocked all the photos!",
-    backToGirls: "Back to girls",
+    backToGirls: "Back to menu",
     gameOver: "GAME OVER",
     beersCaught: "Beers caught",
     newGame: "New game",
     close: "Close",
     githubLabel: "Visit Claudiu3110 on GitHub",
+    changelogLabel: "Open the changelog",
+    changelogTitle: "Changelog",
+    changelogLoading: "Loading...",
     photoViewerLabel: "Full-screen photo",
     closePhotoLabel: "Close full-screen photo",
     photo: "Photo",
@@ -414,6 +413,12 @@ function drawCrate() {
 
 function gameLoop(now) {
   if (!running) return;
+  if (!$("gameScreen").classList.contains("active") || $("stage").hidden) {
+    if (photoPauseUntil > lastTime) photoPauseUntil += now - lastTime;
+    lastTime = now;
+    requestAnimationFrame(gameLoop);
+    return;
+  }
   if (now < photoPauseUntil) {
     lastTime = now;
     requestAnimationFrame(gameLoop);
@@ -490,7 +495,8 @@ function normalizeKey(key) {
 }
 
 addEventListener("keydown", e => {
-  if (performance.now() >= photoPauseUntil) keys[normalizeKey(e.key)] = true;
+  if ($("gameScreen").classList.contains("active") && !$("stage").hidden &&
+      performance.now() >= photoPauseUntil) keys[normalizeKey(e.key)] = true;
 });
 addEventListener("keyup", e => { keys[normalizeKey(e.key)] = false; });
 
@@ -503,3 +509,4 @@ function moveCrateToPointer(e) {
 canvas.addEventListener("mousemove", moveCrateToPointer);
 canvas.addEventListener("touchstart", moveCrateToPointer);
 canvas.addEventListener("touchmove", e => { e.preventDefault(); moveCrateToPointer(e); }, { passive: false });
+

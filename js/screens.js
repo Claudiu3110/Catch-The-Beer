@@ -4,7 +4,13 @@ let settingsDatabase;
 let settingsSaveTimer;
 let persistenceErrorShown = false;
 const livesEnabled = GAME_SETTINGS.lives.enabled;
-let musicTrackId = GAME_SETTINGS.mainMusic.id;
+function pickRandomTrackId(excludeId) {
+  const tracks = [GAME_SETTINGS.mainMusic, ...GAME_SETTINGS.additionalMusic];
+  const candidates = tracks.length > 1 ? tracks.filter(track => track.id !== excludeId) : tracks;
+  return candidates[Math.floor(Math.random() * candidates.length)].id;
+}
+
+let musicTrackId = pickRandomTrackId();
 let musicVolume = 0.5;
 let musicAudioContext;
 let musicTimer;
@@ -71,9 +77,9 @@ function restoreSettings(saved) {
   if (!saved) {
     return;
   }
-  const availableTracks = [GAME_SETTINGS.mainMusic, ...GAME_SETTINGS.additionalMusic];
-  const savedTrackExists = availableTracks.some(track => track.id === saved.musicTrackId);
-  musicTrackId = savedTrackExists ? saved.musicTrackId : GAME_SETTINGS.mainMusic.id;
+  if (saved.musicTrackId === "none") {
+    musicTrackId = "none";
+  }
   musicVolume = Number.isFinite(saved.musicVolume) && saved.musicVolume >= 0 && saved.musicVolume <= 1
     ? saved.musicVolume
     : 0.5;
@@ -117,7 +123,7 @@ function applyLanguage() {
   setText("languageLabel", "language");
   setText("musicLabel", "music");
   setText("volumeLabel", "volume");
-  setText("settingsBackBtn", "backToMenu");
+  updateSettingsBackButton();
   setText("backBtn", "mainMenu");
   setText("completionTitle", "congratulations");
   setText("completionMessage", "completionMessage");
@@ -127,8 +133,12 @@ function applyLanguage() {
   setText("gameOverNewGameBtn", "newGame");
   setText("gameOverBackBtn", "mainMenu");
   setText("photoViewerClose", "close");
+  setText("changelogTitle", "changelogTitle");
+  setText("changelogClose", "close");
 
   $("githubLink").setAttribute("aria-label", t("githubLabel"));
+  $("changelogLink").setAttribute("aria-label", t("changelogLabel"));
+  $("changelogViewer").setAttribute("aria-label", t("changelogTitle"));
   $("photoViewer").setAttribute("aria-label", t("photoViewerLabel"));
   $("photoViewerClose").setAttribute("aria-label", t("closePhotoLabel"));
   $("languageSelect").value = currentLanguage;
@@ -154,44 +164,6 @@ function showSettingsTab(tab) {
 }
 
 
-function buildViewportBeerBackground() {
-  const container = $("viewportBeerBackground");
-  container.replaceChildren();
-  const settings = GAME_SETTINGS.menuBeerBackground;
-  if (!beerImages.length) return;
-
-  settings.placements.forEach((placement, index) => {
-    const beer = beerImages[index % beerImages.length];
-    const decoration = document.createElement("img");
-    decoration.src = beer.image.src;
-    decoration.alt = "";
-    decoration.draggable = false;
-    decoration.dataset.left = String(placement.left);
-    decoration.dataset.top = String(placement.top);
-    decoration.dataset.angle = String(placement.angle);
-    decoration.dataset.width = String(beer.width);
-    decoration.dataset.height = String(beer.height);
-    decoration.style.opacity = String(settings.opacity);
-    container.appendChild(decoration);
-  });
-  updateBeerBackgroundVisibility();
-  positionViewportBeerBackground();
-}
-
-function positionViewportBeerBackground() {
-  const container = $("viewportBeerBackground");
-  if (container.hidden || !container.children.length) return;
-
-  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
-  container.querySelectorAll("img").forEach(decoration => {
-    decoration.style.width = `${Number(decoration.dataset.width) * scale}px`;
-    decoration.style.height = `${Number(decoration.dataset.height) * scale}px`;
-    decoration.style.left = `${innerWidth * Number(decoration.dataset.left) / 100}px`;
-    decoration.style.top = `${innerHeight * Number(decoration.dataset.top) / 100}px`;
-    decoration.style.transform = `translate(-50%, -50%) rotate(${decoration.dataset.angle}deg)`;
-  });
-}
-
 function updateBeerBackgroundVisibility() {
   const activeScreen = document.querySelector(".screen.active");
   $("viewportBeerBackground").hidden = !activeScreen;
@@ -207,7 +179,7 @@ async function initializeSettings() {
   tagline.style.transform = `rotate(${GAME_SETTINGS.menuTagline.angle}deg)`;
   applyLanguage();
   showSettingsTab("display");
-  buildViewportBeerBackground();
+  updateBeerBackgroundVisibility();
   buildChooseScreen();
   startMusic();
 
@@ -236,11 +208,16 @@ async function initializeSettings() {
 }
 
 
-function photoElement(girl, index, className) {
+function photoElement(girl, index, className, deferred = false) {
   const src = girl.photos[index];
   if (src) {
     const img = document.createElement("img");
-    img.src = src;
+    img.decoding = "async";
+    if (deferred) {
+      img.dataset.src = src;
+    } else {
+      img.src = src;
+    }
     if (className) img.className = className;
     return img;
   }
@@ -250,19 +227,42 @@ function photoElement(girl, index, className) {
   return ph;
 }
 
+let completionShortcutPresses = 0;
+let completionShortcutLastPress = 0;
+let settingsReturnScreen = "chooseScreen";
+
+function updateSettingsBackButton() {
+  const key = settingsReturnScreen === "gameScreen" ? "resumeGame"
+    : settingsReturnScreen === "chooseScreen" ? "backToMenu" : "back";
+  $("settingsBackBtn").textContent = t(key);
+}
+
+function openSettings() {
+  if (!$("changelogViewer").hidden) closeChangelog();
+  if (!$("photoViewer").hidden) closePhotoViewer();
+  const activeScreen = document.querySelector(".screen.active");
+  if (activeScreen?.id === "settingsScreen") return;
+  settingsReturnScreen = activeScreen?.id || "chooseScreen";
+  Object.keys(keys).forEach(key => { keys[key] = false; });
+  updateSettingsBackButton();
+  showScreen("settingsScreen");
+}
+
 function showScreen(id) {
+  completionShortcutPresses = 0;
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   $(id).classList.add("active");
   $("githubLink").hidden = id !== "chooseScreen";
+
+  $("changelogLink").hidden = false;
   updateBeerBackgroundVisibility();
-  positionViewportBeerBackground();
 }
 
 function fitStage() {
   const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
   $("stage").style.transform = `translate(-50%, -50%) scale(${scale})`;
+  document.documentElement.style.setProperty("--stage-scale", String(scale));
   updateCanvasResolution();
-  positionViewportBeerBackground();
 }
 addEventListener("resize", fitStage);
 
@@ -272,16 +272,26 @@ function buildChooseScreen() {
   girls.forEach((girl, i) => {
     const card = document.createElement("div");
     card.className = "card";
-    card.appendChild(photoElement(girl, 0));
-    card.onclick = () => startGame(i);
+    const cover = photoElement(girl, 0, undefined, true);
+    card.appendChild(cover);
+    card.onclick = () => {
+      playRandomTrack();
+      startGame(i);
+    };
     $("cards").appendChild(card);
   });
 }
 
 
-$("settingsBtn").onclick = () => showScreen("settingsScreen");
-$("settingsBackBtn").onclick = () => showScreen("chooseScreen");
+$("settingsBtn").onclick = openSettings;
+$("settingsLink").onclick = openSettings;
+$("settingsBackBtn").onclick = () => showScreen(settingsReturnScreen);
 $("githubLink").onclick = () => window.open("https://github.com/Claudiu3110", "_blank", "noopener,noreferrer");
+$("changelogLink").onclick = () => openChangelog();
+$("changelogClose").onclick = () => closeChangelog();
+$("changelogViewer").onclick = event => {
+  if (event.target === $("changelogViewer")) closeChangelog();
+};
 document.querySelectorAll(".settingsTab").forEach(button => {
   button.onclick = () => showSettingsTab(button.dataset.tab);
 });
@@ -305,7 +315,10 @@ $("musicVolume").oninput = () => {
 
 $("backBtn").onclick = () => { running = false; buildChooseScreen(); showScreen("chooseScreen"); };
 $("completionBackBtn").onclick = () => { buildChooseScreen(); showScreen("chooseScreen"); };
-$("gameOverNewGameBtn").onclick = () => startGame(currentGirlIndex);
+$("gameOverNewGameBtn").onclick = () => {
+  playRandomTrack();
+  startGame(currentGirlIndex);
+};
 $("gameOverBackBtn").onclick = () => { buildChooseScreen(); showScreen("chooseScreen"); };
 
 
@@ -321,6 +334,13 @@ function unlockMusic() {
 }
 addEventListener("pointerdown", unlockMusic);
 addEventListener("keydown", unlockMusic);
+
+function playRandomTrack() {
+  if (musicTrackId === "none") return;
+  musicTrackId = pickRandomTrackId(musicTrackId);
+  $("musicTrackSelect").value = musicTrackId;
+  startMusic();
+}
 
 function stopMusic() {
   musicPlaybackGeneration++;
@@ -400,46 +420,45 @@ function updateSidePanel(photoToShow) {
 }
 
 
+addEventListener("keydown", event => {
+  if (event.repeat) return;
+
+  const editing = event.target instanceof Element &&
+    event.target.closest("input, textarea, select, [contenteditable]");
+  if (!running || !$("gameScreen").classList.contains("active") || editing ||
+      event.ctrlKey || event.altKey || event.metaKey || event.key !== "1") {
+    completionShortcutPresses = 0;
+    return;
+  }
+
+  const now = performance.now();
+  completionShortcutPresses = now - completionShortcutLastPress <= 2000
+    ? completionShortcutPresses + 1
+    : 1;
+  completionShortcutLastPress = now;
+
+  if (completionShortcutPresses === 3) {
+    unlockedCount = currentGirl.photos.length;
+    Object.keys(keys).forEach(key => { keys[key] = false; });
+    showCompletionScreen();
+  }
+});
+
 function showCompletionScreen() {
   running = false;
   const photos = $("completionPhotos");
   photos.innerHTML = "";
-  const photoFrames = [];
 
   for (let p = 0; p < currentGirl.photos.length; p++) {
     const frame = document.createElement("div");
     frame.className = "completionPhoto";
-    const photo = photoElement(currentGirl, p);
+    const photo = photoElement(currentGirl, p, undefined, true);
     if (photo instanceof HTMLImageElement) {
       photo.onclick = () => openPhotoViewer(photo.src, t("photo"));
-      photo.addEventListener("load", layoutCompletionPhotos, { once: true });
     }
     frame.appendChild(photo);
     photos.appendChild(frame);
-    photoFrames.push(frame);
   }
-
-  function layoutCompletionPhotos() {
-    if (!photoFrames.length) return;
-    const columns = Math.min(3, photoFrames.length);
-    for (let start = 0; start < photoFrames.length; start += columns) {
-      const row = photoFrames.slice(start, start + columns);
-      const ratios = row.map(frame => {
-        const image = frame.querySelector("img");
-        return image?.naturalWidth && image.naturalHeight
-          ? image.naturalWidth / image.naturalHeight
-          : 2 / 3;
-      });
-      const cellWidth = photos.clientWidth / 3;
-      const rowHeight = Math.min(450, cellWidth / Math.max(...ratios));
-      row.forEach((frame, index) => {
-        frame.style.width = `${rowHeight * ratios[index]}px`;
-        frame.style.height = `${rowHeight}px`;
-      });
-    }
-  }
-
-  layoutCompletionPhotos();
   showScreen("completionScreen");
 }
 
@@ -456,6 +475,81 @@ function closePhotoViewer() {
   $("photoViewer").hidden = true;
   $("photoViewerImage").removeAttribute("src");
 }
+
+let changelogRequest = 0;
+
+async function translateLine(line, lang, translator) {
+  if (!line.trim()) return line;
+  if (translator) return translator.translate(line);
+  const url = "https://api.mymemory.translated.net/get?q=" +
+    encodeURIComponent(line) + "&langpair=en|" + lang;
+  const response = await fetch(url);
+  const data = await response.json();
+  if (data.responseStatus !== 200) throw new Error("Translation service error");
+  return data.responseData.translatedText;
+}
+
+async function translateChangelog(english, lang) {
+  if (lang === "en") return english;
+
+  const cacheKey = `changelog:${lang}:${english}`;
+  try {
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) return cached;
+  } catch (error) { /* storage unavailable */ }
+
+  let translator = null;
+  try {
+    if ("Translator" in self) {
+      const options = { sourceLanguage: "en", targetLanguage: lang };
+      if ((await Translator.availability(options)) !== "unavailable") {
+        translator = await Translator.create(options);
+      }
+    }
+  } catch (error) { translator = null; }
+
+  const lines = english.split("\n");
+  const out = [];
+  for (const line of lines) out.push(await translateLine(line, lang, translator));
+  let result = out.join("\n");
+
+  if (lang === "ro") result = result.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  try { localStorage.setItem(cacheKey, result); } catch (error) { /* ignore */ }
+  return result;
+}
+
+function openChangelog() {
+  const text = $("changelogText");
+  const english = (window.CHANGELOG_TEXT || "").trim();
+  const request = ++changelogRequest;
+
+  text.textContent = currentLanguage === "en" ? english : t("changelogLoading");
+  text.scrollTop = 0;
+  $("stage").hidden = true;
+  $("changelogViewer").hidden = false;
+  $("changelogClose").focus();
+
+  if (currentLanguage === "en") return;
+  translateChangelog(english, currentLanguage)
+    .then(result => { if (request === changelogRequest) text.textContent = result; })
+    .catch(error => {
+      console.error("Could not translate the changelog:", error);
+      if (request === changelogRequest) text.textContent = english;
+    });
+}
+
+function closeChangelog() {
+  $("changelogViewer").hidden = true;
+  $("stage").hidden = false;
+  $("changelogLink").focus();
+}
+
+addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("changelogViewer").hidden) {
+    closeChangelog();
+  }
+});
 
 $("photoViewer").onclick = closePhotoViewer;
 $("photoViewerClose").onclick = closePhotoViewer;

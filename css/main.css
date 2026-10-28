@@ -1,0 +1,525 @@
+/* Main: chooseScreen (menu), settingsScreen, completionScreen */
+
+#chooseTitle {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+}
+
+#cards {
+  --row-top: 260px;     /* where the visible row of cards starts */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 80px;
+  right: 80px;
+  box-sizing: border-box;
+  padding: var(--row-top) 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 430px));
+  grid-template-rows: max-content;
+  justify-content: center;
+  align-content: start;
+  gap: 24px 32px;
+  overflow: hidden;
+}
+
+.card {
+  grid-row: 1; /* every row of 3 shares the same spot; only one is shown */
+  width: 430px;
+  background: transparent;
+  border-radius: 12px;
+  padding: 0;
+  text-align: center;
+  color: var(--main-text);
+  box-sizing: border-box;
+  cursor: pointer;
+  border: 0;
+  box-shadow: 0 5px 18px rgba(0,0,0,.12);
+  transition:
+    transform .2s,
+    box-shadow .2s,
+    opacity .6s ease var(--d, 0s),
+    scale .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s);
+}
+
+.card:nth-child(3n + 1) { grid-column: 1; }
+.card:nth-child(3n + 2) { grid-column: 2; }
+.card:nth-child(3n + 3) { grid-column: 3; }
+
+/* cards of a row pop in one after another (left to right) */
+.card:nth-child(3n + 2) { --d: .12s; }
+.card:nth-child(3n + 3) { --d: .24s; }
+
+/* leaving row: shrinks and fades together, no delay */
+.card.offrow {
+  --d: 0s;
+  opacity: 0;
+  scale: .88;
+  pointer-events: none;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(0,0,0,.12);
+}
+
+.card img, .card .ph {
+  width: 100%;
+  height: 620px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  background: var(--surface-muted);
+}
+
+#cardDots,
+#completionDots {
+  position: absolute;
+  top: 940px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+#cardDots[hidden],
+#completionDots[hidden] {
+  display: none;
+}
+
+.cardDot {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .4);
+  transition: width .35s ease, background .35s ease;
+}
+
+.cardDot:hover {
+  background: rgba(255, 255, 255, .75);
+  transform: none;
+}
+
+.cardDot:active {
+  transform: none;
+}
+
+.cardDot.active,
+.cardDot.active:hover {
+  width: 40px;
+  background: #fff;
+}
+
+.cardDot:focus,
+.cardDot:focus-visible {
+  outline: none;
+}
+
+#menuTagline {
+  display: none; /* tagline hidden; element kept because screens.js still sets it up */
+  position: absolute;
+  color: var(--title-text);
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: top left;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+#settingsBtn {
+  position: absolute;
+  top: 44px;
+  left: 80px;
+  font-size: 22px;
+}
+
+#settingsBtn[hidden] {
+  display: none;
+}
+
+#settingsBtn:hover {
+  background: var(--button-hover);
+}
+
+#settingsTitle {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+}
+
+#settingsTabs {
+  position: absolute;
+  top: 255px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.settingsTab {
+  font-size: 30px;
+  padding: 12px 36px;
+  background: transparent;
+  color: var(--title-text);
+  border: 2px solid rgba(255, 255, 255, .6);
+}
+
+.settingsTab:hover {
+  background: rgba(255, 255, 255, .15);
+}
+
+.settingsTab {
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+}
+
+.settingsTab:active {
+  transform: translateY(1px) scale(.94);
+}
+
+.settingsTab.active {
+  background: var(--button-background);
+  color: var(--button-text);
+  border-color: var(--button-background);
+  animation: tab-pop .3s ease-out;
+}
+
+@keyframes tab-pop {
+  0% { transform: scale(.9); }
+  60% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+.settingsTab.active:hover {
+  background: var(--button-hover);
+}
+
+.settingsPanel {
+  position: absolute;
+  top: 365px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.settingsPanel[hidden] {
+  display: none;
+}
+
+.settingsPanel:not([hidden]) {
+  animation: panel-enter .28s ease-out both;
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settingsPanel label {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--title-text);
+}
+
+#musicTrackSelect,
+#languageSelect {
+  min-width: 240px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-background);
+  color: var(--main-text);
+  font-size: 18px;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+#musicTrackSelect:hover,
+#languageSelect:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-2px);
+}
+
+#musicTrackSelect:focus,
+#languageSelect:focus,
+#musicTrackSelect:focus-visible,
+#languageSelect:focus-visible {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+#musicTrackSelect:active,
+#languageSelect:active {
+  transform: translateY(0) scale(.98);
+}
+
+#musicTrackSelect option,
+#languageSelect option {
+  font-size: 18px;
+}
+
+@supports (appearance: base-select) {
+  #musicTrackSelect,
+  #languageSelect,
+  #musicTrackSelect::picker(select),
+  #languageSelect::picker(select) {
+    appearance: base-select;
+  }
+
+  #musicTrackSelect,
+  #languageSelect {
+    min-width: calc(260px / var(--stage-scale, 1));
+    box-sizing: border-box;
+    padding: calc(8px / var(--stage-scale, 1)) calc(12px / var(--stage-scale, 1));
+    border-radius: calc(8px / var(--stage-scale, 1));
+    font-size: calc(18px / var(--stage-scale, 1));
+  }
+
+  #musicTrackSelect::picker-icon,
+  #languageSelect::picker-icon {
+    display: none;
+  }
+
+  #musicTrackSelect::picker(select),
+  #languageSelect::picker(select) {
+    box-sizing: border-box;
+    margin-top: 6px;
+    padding: 6px;
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    background: var(--surface-background);
+    overflow: auto;
+    scrollbar-width: none;
+  }
+
+  #musicTrackSelect option,
+  #languageSelect option {
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--main-text);
+    font-size: 18px;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+  }
+
+  #musicTrackSelect option::checkmark,
+  #languageSelect option::checkmark {
+    display: none;
+  }
+
+  #musicTrackSelect option:hover,
+  #languageSelect option:hover {
+    background: var(--button-hover);
+  }
+
+  #musicTrackSelect option:checked,
+  #languageSelect option:checked {
+    background: var(--accent-color);
+    color: #fff;
+  }
+
+  #musicTrackSelect option,
+  #languageSelect option,
+  #musicTrackSelect option:focus,
+  #languageSelect option:focus,
+  #musicTrackSelect option:focus-visible,
+  #languageSelect option:focus-visible,
+  #musicTrackSelect option:checked,
+  #languageSelect option:checked,
+  #musicTrackSelect::picker(select),
+  #languageSelect::picker(select) {
+    outline: none;
+  }
+}
+
+#musicVolume {
+  width: 300px;
+  accent-color: var(--accent-color);
+  cursor: pointer;
+  transition: transform .2s ease, filter .2s ease;
+}
+
+#musicVolume:hover {
+  transform: scaleY(1.25);
+  filter: brightness(1.1);
+}
+
+#musicVolume:active {
+  transform: scaleY(1.4);
+}
+
+#musicVolume:focus,
+#musicVolume:focus-visible {
+  outline: none;
+}
+
+#musicVolumeValue {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+}
+
+#settingsBackBtn {
+  position: absolute;
+  bottom: 42px;
+  font-size: 30px;           /* same size as the Display / Music tabs */
+  padding: 12px 36px;
+  border: 2px solid var(--button-background);
+  left: 50%;
+  transform: translateX(-50%);
+  transition: background .2s ease, transform .2s ease;
+}
+
+#settingsBackBtn:hover,
+#completionBackBtn:hover {
+  transform: translateX(-50%) translateY(-3px);
+}
+
+#settingsBackBtn:active,
+#completionBackBtn:active {
+  transform: translateX(-50%) translateY(1px) scale(.96);
+}
+
+#settingsBackBtn:focus,
+#completionBackBtn:focus,
+#settingsBackBtn:focus-visible,
+#completionBackBtn:focus-visible {
+  outline: none;
+}
+
+#completionTitle {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  font-size: 92px;
+}
+
+#completionMessage {
+  position: absolute;
+  top: 210px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 30px;
+  color: var(--title-text);
+}
+
+#completionPhotos {
+  position: absolute;
+  top: 280px;
+  bottom: 125px;
+  left: 70px;
+  right: 70px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 32px;
+  padding: 12px 0 24px;
+  overflow: hidden;
+}
+
+#completionPhotos::-webkit-scrollbar {
+  display: none;
+}
+
+.completionPhoto {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 400px;
+  width: 400px;
+  max-width: 100%;
+  height: 600px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+  transition: 0.2s;
+}
+
+.completionPhoto.offrow { display: none; }
+
+.completionPhoto:not(.offrow) {
+  animation: completion-photo-enter .8s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.completionPhoto:nth-child(3n + 2) { animation-delay: .12s; }
+.completionPhoto:nth-child(3n + 3) { animation-delay: .24s; }
+
+@keyframes completion-photo-enter {
+  from { opacity: 0; scale: .88; }
+  to { opacity: 1; scale: 1; }
+}
+
+.completionPhoto:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(0,0,0,.12);
+}
+
+.completionPhoto img, .completionPhoto .ph {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  cursor: zoom-in;
+  display: block;
+}
+
+#completionBackBtn {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: background .2s ease, transform .2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .completionPhoto:not(.offrow),
+  .settingsPanel:not([hidden]),
+  .settingsTab.active {
+    animation: none;
+  }
+
+  #musicTrackSelect,
+  #languageSelect,
+  #musicVolume,
+  #settingsBackBtn,
+  #completionBackBtn {
+    transition: none;
+  }
+
+  #musicTrackSelect:hover,
+  #languageSelect:hover,
+  #musicVolume:hover,
+  #musicVolume:active {
+    transform: none;
+  }
+}
