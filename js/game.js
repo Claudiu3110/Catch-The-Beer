@@ -37,6 +37,18 @@ const GAME_SETTINGS = {
       folder: "misc/photos/af",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
+    {
+      folder: "misc/photos/nk",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    {
+      folder: "misc/photos/sd",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+        {
+      folder: "misc/photos/er",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
   ],
 
   menuTagline: {

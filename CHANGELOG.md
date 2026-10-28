@@ -1,3 +1,8 @@
+Changelog 1.0.3
+
+-- Added 3 new girls.
+-- Moved the game to a new domain.
+
 Changelog 1.0.2
 
 -- Organised the game into separate CSS and JavaScript folders to make the code easier to manage.
