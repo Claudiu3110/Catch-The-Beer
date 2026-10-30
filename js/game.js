@@ -69,7 +69,7 @@ const GAME_SETTINGS = {
   beerSpeedPerPoint: 3,
   speedIncreasePerPhoto: 0.5,
 
-  photoChangePauseSeconds: 4,
+  photoChangePauseSeconds: 2,
   firstSpawnDelay: 1.5,
   minimumSpawnDelay: 0.6,
   spawnDelayReductionPerPoint: 0.08,
@@ -88,7 +88,7 @@ const GAME_SETTINGS = {
     { path: "assets/photos/misc/beerbig.png", width: 100, height: 150 },
   ],
 
-  photoUnlockPoints: [10, 35, 70, 100, 150, 220, 270, 350],
+  photoUnlockPoints: [25, 50, 85, 120, 180, 250],
   bottlePoints: 1,
 
 
@@ -116,7 +116,8 @@ const GAME_SETTINGS = {
 const TRANSLATIONS = {
   ro: {
     pageTitle: "Prinde Berea",
-    menuTitle: "Alege o fata",
+    menuTitle: "Prinde Berea",
+    menuSubtitle: "Alege o fata",
     menuTagline: "Dezbraca-ne!",
     settings: "Setari",
     tabDisplay: "Afisare",
@@ -128,12 +129,15 @@ const TRANSLATIONS = {
     backToMenu: "Inapoi la meniu",
     back: "Inapoi",
     resumeGame: "Continua jocul",
+    paused: "Pauza",
     mainMenu: "Meniu principal",
     congratulations: "Felicitari!",
     completionMessage: "Ai deblocat toate pozele!",
     backToGirls: "Inapoi la meniu",
     gameOver: "GAME OVER",
     beersCaught: "Beri prinse",
+    points: "Puncte",
+    lives: "Vieti",
     newGame: "Joc nou",
     close: "Inchide",
     githubLabel: "Viziteaza Claudiu3110 pe GitHub",
@@ -148,7 +152,8 @@ const TRANSLATIONS = {
   },
   en: {
     pageTitle: "Catch the Beer",
-    menuTitle: "Choose a girl",
+    menuTitle: "Catch The Beer",
+    menuSubtitle: "Choose a girl",
     menuTagline: "Undress us!",
     settings: "Settings",
     tabDisplay: "Display",
@@ -160,12 +165,15 @@ const TRANSLATIONS = {
     backToMenu: "Back to menu",
     back: "Back",
     resumeGame: "Resume game",
+    paused: "Paused",
     mainMenu: "Main menu",
     congratulations: "Congratulations!",
     completionMessage: "You unlocked all the photos!",
     backToGirls: "Back to menu",
     gameOver: "GAME OVER",
     beersCaught: "Beers caught",
+    points: "Points",
+    lives: "Lives",
     newGame: "New game",
     close: "Close",
     githubLabel: "Visit Claudiu3110 on GitHub",
@@ -293,9 +301,11 @@ let currentGirl, currentGirlIndex, unlockedCount, score, items, crate, running, 
 let beerSpawnOrder = [];
 let beerSpawnIndex = 0;
 let photoPauseUntil = 0;
+let gamePaused = false;
 const keys = {};
 
 function startGame(girlIndex) {
+  resetPauseMenu();
   currentGirlIndex = girlIndex;
   currentGirl   = girls[girlIndex];
   ensureUnlockPoints(currentGirl.photos.length);
@@ -315,6 +325,7 @@ function startGame(girlIndex) {
 
   $("score").textContent = "0";
   $("lives").hidden = !livesEnabled;
+  $("livesGroup").hidden = !livesEnabled;
   updateLivesDisplay();
   showScreen("gameScreen");
   updateSidePanel(0);
@@ -376,13 +387,6 @@ function getNextBeerImage() {
 
 
 function drawBottle(x, y) {
-  ctx.fillStyle = "#2e8b3a";
-  ctx.fillRect(x + 8, y + 30, 36, 80);
-  ctx.fillRect(x + 18, y, 16, 36);
-  ctx.fillStyle = "#d8c27a";
-  ctx.fillRect(x + 8, y + 60, 36, 28);
-  ctx.fillStyle = "#b8860b";
-  ctx.fillRect(x + 16, y - 6, 20, 10);
 }
 
 function drawFallingItem(item) {
@@ -403,17 +407,12 @@ function drawCrate() {
     ctx.drawImage(renderedCatcherImage, crate.x, y);
     return;
   }
-
-  ctx.fillStyle = "#2e8b3a"; ctx.fillRect(crate.x, y, crate.w, crate.h);
-  ctx.fillStyle = "#b8860b"; ctx.fillRect(crate.x, y, crate.w, 16);
-  ctx.fillStyle = "#d8c27a"; ctx.font = "bold 28px Arial"; ctx.textAlign = "center";
-  ctx.fillText("CATCH!", crate.x + crate.w / 2, y + 64);
 }
 
 
 function gameLoop(now) {
   if (!running) return;
-  if (!$("gameScreen").classList.contains("active") || $("stage").hidden) {
+  if (gamePaused || !$("gameScreen").classList.contains("active") || $("stage").hidden) {
     if (photoPauseUntil > lastTime) photoPauseUntil += now - lastTime;
     lastTime = now;
     requestAnimationFrame(gameLoop);
@@ -495,13 +494,14 @@ function normalizeKey(key) {
 }
 
 addEventListener("keydown", e => {
-  if ($("gameScreen").classList.contains("active") && !$("stage").hidden &&
+  if (!gamePaused && e.code !== "Space" && $("gameScreen").classList.contains("active") && !$("stage").hidden &&
       performance.now() >= photoPauseUntil) keys[normalizeKey(e.key)] = true;
 });
 addEventListener("keyup", e => { keys[normalizeKey(e.key)] = false; });
 
 function moveCrateToPointer(e) {
-  if (performance.now() < photoPauseUntil) return;
+  if (!running || gamePaused || !$("gameScreen").classList.contains("active") ||
+      performance.now() < photoPauseUntil) return;
   const rect = canvas.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
   crate.x = (clientX - rect.left) * (W / rect.width) - crate.w / 2;

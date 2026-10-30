@@ -1,12 +1,49 @@
+#chooseSubtitle,
+#completionMessage,
+.settingsPanel label {
+  text-shadow: var(--text-shadow);
+}
+
 #chooseTitle {
   position: absolute;
-  top: 50px;
+  top: 30px;
   left: 0;
   right: 0;
+  font-size: 110px;
+}
+
+#chooseSubtitle {
+  position: absolute;
+  top: 230px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: var(--title-text);
+  font-family: var(--font-body);
+  font-size: 40px;
+  font-weight: 500;
+  text-align: center;
+  letter-spacing: .04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+#chooseSubtitle::before,
+#chooseSubtitle::after {
+  content: "";
+  width: 64px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--decorative-accent));
+}
+
+#chooseSubtitle::after {
+  transform: rotate(180deg);
 }
 
 #cards {
-  --row-top: 260px;     
+  --row-top: 310px;
   position: absolute;
   top: 0;
   bottom: 0;
@@ -34,15 +71,18 @@
   box-sizing: border-box;
   cursor: pointer;
   border: 0;
-  box-shadow: 0 5px 18px rgba(0,0,0,.12);
+  box-shadow: var(--photo-shadow);
 }
 
 .card,
 .completionPhoto {
   grid-row: 1;
+  outline: 1px solid rgba(255, 255, 255, .3);
+  outline-offset: -1px;
   transition:
     transform .2s,
     box-shadow .2s,
+    outline-color .2s,
     opacity .6s ease var(--d, 0s),
     scale .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s);
 }
@@ -71,7 +111,8 @@
 
 .card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 9px 24px rgba(0,0,0,.12);
+  outline-color: var(--decorative-accent);
+  box-shadow: var(--photo-hover-shadow);
 }
 
 .card img, .card .ph {
@@ -94,6 +135,10 @@
   gap: 16px;
 }
 
+#cardDots {
+  top: 990px;
+}
+
 #cardDots[hidden],
 #completionDots[hidden] {
   display: none;
@@ -106,7 +151,7 @@
   border: 0;
   border-radius: 7px;
   background: rgba(255, 255, 255, .4);
-  transition: width .35s ease, background .35s ease;
+  transition: width .35s ease, background .35s ease, box-shadow .35s ease;
 }
 
 .cardDot:hover {
@@ -121,7 +166,8 @@
 .cardDot.active,
 .cardDot.active:hover {
   width: 40px;
-  background: #fff;
+  background: var(--decorative-accent);
+  box-shadow: 0 0 12px rgba(255, 255, 255, .25);
 }
 
 .cardDot:focus,
@@ -160,16 +206,32 @@
   background: var(--button-hover);
 }
 
+#settingsScreen,
+#changelogViewer {
+  inset: 120px 400px;
+  box-sizing: border-box;
+  background: var(--panel-background);
+  border: 1px solid var(--surface-border);
+  border-top: 8px solid var(--accent-color);
+  border-radius: 22px;
+  box-shadow: 0 20px 60px rgba(0, 35, 10, .35);
+  --title-text: var(--accent-color);
+  --text-shadow: none;
+  --button-background: var(--accent-color);
+  --button-hover: var(--accent-hover);
+  --button-text: #fff;
+}
+
 #settingsTitle {
   position: absolute;
-  top: 72px;
+  top: 40px;
   left: 0;
   right: 0;
 }
 
 #settingsTabs {
   position: absolute;
-  top: 255px;
+  top: 190px;
   left: 0;
   right: 0;
   display: flex;
@@ -182,11 +244,11 @@
   padding: 12px 36px;
   background: transparent;
   color: var(--title-text);
-  border: 2px solid rgba(255, 255, 255, .6);
+  border: 2px solid var(--surface-border);
 }
 
 .settingsTab:hover {
-  background: rgba(255, 255, 255, .15);
+  background: var(--surface-muted);
 }
 
 .settingsTab {
@@ -216,7 +278,7 @@
 
 .settingsPanel {
   position: absolute;
-  top: 365px;
+  top: 300px;
   left: 0;
   right: 0;
   display: flex;
@@ -470,27 +532,30 @@
   border: 0;
   border-radius: 12px;
   padding: 0;
-  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+  box-shadow: var(--photo-shadow);
 }
 
 .completionPhoto:hover {
   transform: translateY(-4px);
-  box-shadow: 0 9px 24px rgba(0,0,0,.12);
+  outline-color: var(--decorative-accent);
+  box-shadow: var(--photo-hover-shadow);
 }
 
 .completionPhoto img, .completionPhoto .ph {
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
-  object-fit: contain;
-  border-radius: 8px;
+  object-fit: cover;
+  border-radius: 12px;
   cursor: zoom-in;
   display: block;
 }
 
 #completionBackBtn {
   position: absolute;
+  font-size: 24px;
+  padding: 10px 20px;
   bottom: 42px;
   left: 50%;
   transform: translateX(-50%);

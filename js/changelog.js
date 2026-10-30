@@ -1,4 +1,16 @@
 window.CHANGELOG_TEXT = `
+Changelog 1.0.5
+
+== Updated the menus with a new title, matching animations, and improved shadows.
+== Added a background with randomly placed beers and other props.
+== Improved the layout and appearance of the interface.
+== Synced photo animations and scrolling speed between game menus.
+== Removed the main menu button and made the photo fill the whole tab.
+== Added a pause menu. Press Space to pause, then resume with a two-second countdown or return to the main menu.
+== Moved the position of the score and lives.
+== Added automatic saving so refreshing or reopening the site restores your last screen and game progress.
+== Changed the required points to unlock the next photo.
+
 Changelog 1.0.4
 
 == Added a changelog button in the bottom-left corner, next to the GitHub button.

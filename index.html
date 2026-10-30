@@ -10,12 +10,23 @@
 </head>
 
 <body>
-<div id="viewportBeerBackground" aria-hidden="true" hidden></div>
+<div id="viewportBeerBackground" aria-hidden="true" hidden>
+  <img class="backgroundProp" src="assets/photos/misc/beerbig.png" alt="" draggable="false" style="--x:14%;--y:9%;--size:25vmin;--tilt:-24deg">
+  <img class="backgroundProp" src="assets/photos/misc/beer3.png" alt="" draggable="false" style="--x:85%;--y:8%;--size:21vmin;--tilt:28deg">
+  <img class="backgroundProp" src="assets/photos/misc/kiss.png" alt="" draggable="false" style="--x:3%;--y:39%;--size:17vmin;--tilt:-18deg">
+  <img class="backgroundProp" src="assets/photos/misc/beer4.png" alt="" draggable="false" style="--x:97%;--y:43%;--size:25vmin;--tilt:22deg">
+  <img class="backgroundProp" src="assets/photos/misc/beer2.png" alt="" draggable="false" style="--x:5%;--y:79%;--size:18vmin;--tilt:-32deg">
+  <img class="backgroundProp" src="assets/photos/misc/durex.png" alt="" draggable="false" style="--x:89%;--y:86%;--size:22vmin;--tilt:19deg">
+  <img class="backgroundProp" src="assets/photos/misc/beerbig.png" alt="" draggable="false" style="--x:29%;--y:98%;--size:23vmin;--tilt:31deg">
+  <img class="backgroundProp" src="assets/photos/misc/kiss.png" alt="" draggable="false" style="--x:69%;--y:98%;--size:14vmin;--tilt:16deg">
+  <img class="backgroundProp" src="assets/photos/misc/durex.png" alt="" draggable="false" style="--x:43%;--y:-6%;--size:16vmin;--tilt:-15deg">
+</div>
 <div id="stage">
 
   <div id="chooseScreen" class="screen active">
     <div class="frame"></div>
-    <h1 id="chooseTitle">Alege fata</h1>
+    <h1 id="chooseTitle">Prinde Berea</h1>
+    <p id="chooseSubtitle">Alege o fata</p>
     <div id="cards"></div>
     <div id="menuTagline" aria-hidden="true">Dezbraca-ne!</div>
     <button id="settingsBtn" type="button" hidden>Setari</button>
@@ -24,11 +35,18 @@
 
   <div id="gameScreen" class="screen">
     <canvas id="gameCanvas" width="1340" height="1012"></canvas>
-    <div id="lives" aria-label="Vieti ramase" aria-live="polite"></div>
-    <div id="score" aria-live="polite">0</div>
     <div id="hud">
       <div id="mainPhotoWrap"></div>
-      <button id="backBtn">Meniu principal</button>
+    </div>
+    <div id="pauseMenu" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+      <div id="pausePanel">
+        <h1 id="pauseTitle">Pauza</h1>
+        <div id="resumeCountdown" role="status" aria-live="polite" hidden></div>
+        <div id="pauseActions">
+          <button id="pauseResumeBtn" type="button">Continua jocul</button>
+          <button id="pauseMainMenuBtn" type="button">Meniu principal</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -58,6 +76,14 @@
     <button id="settingsBackBtn" type="button">Inapoi la meniu</button>
   </div>
 
+  <div id="changelogViewer" class="screen" role="region" aria-labelledby="changelogTitle" hidden>
+    <div id="changelogPanel">
+      <h1 id="changelogTitle">Istoric modificari</h1>
+      <pre id="changelogText"></pre>
+      <button id="changelogClose" type="button">Inchide</button>
+    </div>
+  </div>
+
   <div id="completionScreen" class="screen">
     <div class="frame"></div>
     <h1 id="completionTitle">Felicitari!</h1>
@@ -85,6 +111,15 @@
 
 </div>
 
+<div id="gameControls" hidden>
+<div id="gameStats" hidden>
+  <div id="score" aria-live="polite">0</div>
+  <div id="livesGroup">
+    <div id="lives" aria-label="Vieti ramase" aria-live="polite"></div>
+  </div>
+</div>
+</div>
+
 <button id="githubLink" type="button" aria-label="Viziteaza Claudiu3110 pe GitHub">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.866-.013-1.7-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.112-4.555-4.945 0-1.092.39-1.987 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.701 1.028 1.596 1.028 2.688 0 3.842-2.339 4.688-4.566 4.935.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
@@ -103,14 +138,6 @@
   </svg>
 </button>
 
-<div id="changelogViewer" role="dialog" aria-modal="true" aria-label="Istoric modificari" hidden>
-  <div id="changelogPanel">
-    <h2 id="changelogTitle">Istoric modificari</h2>
-    <pre id="changelogText"></pre>
-    <button id="changelogClose" type="button">Inchide</button>
-  </div>
-</div>
-
 <div id="photoViewer" role="dialog" aria-modal="true" aria-label="Poza pe tot ecranul" hidden>
   <img id="photoViewerImage" alt="">
   <button id="photoViewerClose" type="button" aria-label="Inchide poza">Inchide</button>
@@ -120,7 +147,8 @@
 <script src="js/changelog.js"></script>
 <script src="js/game.js"></script>
 <script src="js/screens.js"></script>
-<script src="js/main.js"></script>
 <script src="js/cards-scroll.js"></script>
+<script src="js/session-state.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

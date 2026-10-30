@@ -115,6 +115,7 @@ function applyLanguage() {
 
   const setText = (id, key) => { $(id).textContent = t(key); };
   setText("chooseTitle", "menuTitle");
+  setText("chooseSubtitle", "menuSubtitle");
   setText("menuTagline", "menuTagline");
   setText("settingsBtn", "settings");
   setText("settingsTitle", "settings");
@@ -124,7 +125,9 @@ function applyLanguage() {
   setText("musicLabel", "music");
   setText("volumeLabel", "volume");
   updateSettingsBackButton();
-  setText("backBtn", "mainMenu");
+  setText("pauseTitle", "paused");
+  setText("pauseResumeBtn", "resumeGame");
+  setText("pauseMainMenuBtn", "mainMenu");
   setText("completionTitle", "congratulations");
   setText("completionMessage", "completionMessage");
   setText("completionBackBtn", "backToGirls");
@@ -249,12 +252,20 @@ function openSettings() {
 }
 
 function showScreen(id) {
+  if (id !== "gameScreen" && resumeCountdownTimer) {
+    clearInterval(resumeCountdownTimer);
+    resumeCountdownTimer = null;
+    showPauseMenu();
+  }
   completionShortcutPresses = 0;
+  $("gameStats").hidden = id !== "gameScreen";
+  $("gameControls").hidden = id !== "gameScreen";
+  $("changelogViewer").hidden = id !== "changelogViewer";
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   $(id).classList.add("active");
-  $("githubLink").hidden = id !== "chooseScreen";
-
-  $("changelogLink").hidden = false;
+  ["githubLink", "changelogLink", "settingsLink"].forEach(icon => {
+    $(icon).hidden = id === "gameScreen";
+  });
   updateBeerBackgroundVisibility();
 }
 
@@ -262,9 +273,17 @@ function fitStage() {
   const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
   $("stage").style.transform = `translate(-50%, -50%) scale(${scale})`;
   document.documentElement.style.setProperty("--stage-scale", String(scale));
+  const stageLeft = (innerWidth - 1920 * scale) / 2;
+  const fullscreen = Boolean(document.fullscreenElement) ||
+    matchMedia("(display-mode: fullscreen)").matches ||
+    (innerHeight >= screen.height - 2 && innerWidth >= screen.width - 2);
+  $("gameControls").classList.toggle("fullscreenStats", fullscreen);
+  $("gameControls").style.left = `${fullscreen ? stageLeft + 36 * scale : 12}px`;
+  $("gameControls").style.top = `${fullscreen ? (innerHeight - 1080 * scale) / 2 + 36 * scale : 24}px`;
   updateCanvasResolution();
 }
 addEventListener("resize", fitStage);
+document.addEventListener("fullscreenchange", fitStage);
 
 function buildChooseScreen() {
   $("cards").innerHTML = "";
@@ -289,9 +308,6 @@ $("settingsBackBtn").onclick = () => showScreen(settingsReturnScreen);
 $("githubLink").onclick = () => window.open("https://github.com/Claudiu3110", "_blank", "noopener,noreferrer");
 $("changelogLink").onclick = () => openChangelog();
 $("changelogClose").onclick = () => closeChangelog();
-$("changelogViewer").onclick = event => {
-  if (event.target === $("changelogViewer")) closeChangelog();
-};
 document.querySelectorAll(".settingsTab").forEach(button => {
   button.onclick = () => showSettingsTab(button.dataset.tab);
 });
@@ -313,7 +329,68 @@ $("musicVolume").oninput = () => {
   if (settingsDatabase) scheduleSettingsSave();
 };
 
-$("backBtn").onclick = () => { running = false; buildChooseScreen(); showScreen("chooseScreen"); };
+let resumeCountdownTimer = null;
+
+function showPauseMenu() {
+  gamePaused = true;
+  $("pausePanel").classList.remove("counting-down");
+  Object.keys(keys).forEach(key => { keys[key] = false; });
+  $("pauseMenu").hidden = false;
+  $("pauseActions").hidden = false;
+  $("resumeCountdown").hidden = true;
+}
+
+function resetPauseMenu() {
+  clearInterval(resumeCountdownTimer);
+  resumeCountdownTimer = null;
+  gamePaused = false;
+  $("pausePanel").classList.remove("counting-down");
+  $("pauseMenu").hidden = true;
+}
+
+function resumeFromPause() {
+  if (!gamePaused || resumeCountdownTimer) return;
+  $("pausePanel").classList.add("counting-down");
+  $("pauseActions").hidden = true;
+  $("resumeCountdown").hidden = false;
+  $("resumeCountdown").textContent = "2";
+  const endsAt = performance.now() + 2000;
+  resumeCountdownTimer = setInterval(() => {
+    const remaining = Math.ceil((endsAt - performance.now()) / 1000);
+    if (remaining > 0) {
+      $("resumeCountdown").textContent = String(remaining);
+    } else {
+      // Preserve any remaining photo-unlock pause up to this exact resume time.
+      const now = performance.now();
+      if (photoPauseUntil > lastTime) photoPauseUntil += now - lastTime;
+      lastTime = now;
+      resetPauseMenu();
+      $("pauseResumeBtn").blur();
+    }
+  }, 50);
+}
+
+$("pauseResumeBtn").onclick = resumeFromPause;
+$("pauseMainMenuBtn").onclick = () => {
+  resetPauseMenu();
+  running = false;
+  buildChooseScreen();
+  showScreen("chooseScreen");
+};
+
+addEventListener("keydown", event => {
+  if (event.code !== "Space" || event.ctrlKey || event.altKey || event.metaKey ||
+      !running || !$("gameScreen").classList.contains("active") ||
+      !$("photoViewer").hidden ||
+      event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (gamePaused) resumeFromPause();
+  else {
+    showPauseMenu();
+    $("pauseResumeBtn").focus();
+  }
+});
 $("completionBackBtn").onclick = () => { buildChooseScreen(); showScreen("chooseScreen"); };
 $("gameOverNewGameBtn").onclick = () => {
   playRandomTrack();
@@ -425,7 +502,7 @@ addEventListener("keydown", event => {
 
   const editing = event.target instanceof Element &&
     event.target.closest("input, textarea, select, [contenteditable]");
-  if (!running || !$("gameScreen").classList.contains("active") || editing ||
+  if (!running || gamePaused || !$("gameScreen").classList.contains("active") || editing ||
       event.ctrlKey || event.altKey || event.metaKey || event.key !== "1") {
     completionShortcutPresses = 0;
     return;
@@ -477,6 +554,7 @@ function closePhotoViewer() {
 }
 
 let changelogRequest = 0;
+let changelogReturnScreen = "chooseScreen";
 
 async function translateLine(line, lang, translator) {
   if (!line.trim()) return line;
@@ -520,14 +598,18 @@ async function translateChangelog(english, lang) {
 }
 
 function openChangelog() {
+  const activeScreen = document.querySelector(".screen.active");
+  if (activeScreen?.id === "changelogViewer") return;
+  changelogReturnScreen = activeScreen?.id || "chooseScreen";
+  if (!$("photoViewer").hidden) closePhotoViewer();
+  Object.keys(keys).forEach(key => { keys[key] = false; });
   const text = $("changelogText");
   const english = (window.CHANGELOG_TEXT || "").trim();
   const request = ++changelogRequest;
 
   text.textContent = currentLanguage === "en" ? english : t("changelogLoading");
   text.scrollTop = 0;
-  $("stage").hidden = true;
-  $("changelogViewer").hidden = false;
+  showScreen("changelogViewer");
   $("changelogClose").focus();
 
   if (currentLanguage === "en") return;
@@ -540,8 +622,8 @@ function openChangelog() {
 }
 
 function closeChangelog() {
-  $("changelogViewer").hidden = true;
-  $("stage").hidden = false;
+  if ($("changelogViewer").hidden) return;
+  showScreen(changelogReturnScreen);
   $("changelogLink").focus();
 }
 

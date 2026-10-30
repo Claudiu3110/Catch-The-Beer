@@ -1,8 +1,4 @@
 #gameOverActions button:hover {
-  background: var(--panel-background);
-}
-
-#backBtn:hover {
   background: transparent;
 }
 
@@ -13,13 +9,12 @@
   width: 1360px;
   height: 1032px;
   border: 1px solid var(--surface-border);
-  border-top: 8px solid var(--accent-color);
-  border-radius: 22px;
+  border-radius: 12px;
   box-sizing: border-box;
   background:
     radial-gradient(circle, var(--playfield-pattern) 1.5px, transparent 2px) 0 0 / 44px 44px,
     linear-gradient(160deg, var(--panel-background), var(--surface-background));
-  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.55);
+  box-shadow: var(--photo-shadow);
 }
 
 #hud {
@@ -30,37 +25,81 @@
   height: 1032px;
   box-sizing: border-box;
   background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
-  border: 1px solid var(--surface-border);
-  border-top: 8px solid var(--accent-color);
-  border-radius: 22px;
-  padding: 24px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
   color: var(--main-text);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.7);
+  box-shadow: var(--photo-shadow);
+}
+
+#gameControls {
+  position: fixed;
+  left: 12px;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+#gameControls[hidden] {
+  display: none;
+}
+
+#gameStats {
+  width: 96px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px;
+  background: var(--panel-background);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  box-shadow: var(--photo-shadow);
+  pointer-events: none;
+  z-index: 5;
+}
+
+#gameControls.fullscreenStats #gameStats {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#gameStats[hidden] {
+  display: none;
+}
+
+#livesGroup {
+  padding-top: 12px;
+}
+
+#livesGroup[hidden] {
+  display: none;
 }
 
 #score {
-  position: absolute;
-  right: 574px;
-  top: 52px;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 46px;
+  font-size: 34px;
   font-weight: bold;
+  line-height: 1;
   color: #d71920;
-  z-index: 1;
 }
 
 #lives {
-  position: absolute;
-  left: 38px;
-  top: 52px;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  z-index: 1;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
 }
 
 #lives[hidden] {
@@ -69,8 +108,8 @@
 
 .life-bottle {
   display: block;
-  width: 34px;
-  height: 110px;
+  width: 20px;
+  height: 58px;
   object-fit: contain;
 }
 
@@ -85,22 +124,87 @@
   height: 100%;
   object-fit: cover;
   background: var(--panel-background);
-  border-radius: 14px;
+  border-radius: 12px;
   display: block;
-  box-shadow: 0 6px 16px rgba(0,0,0,.1);
+  box-shadow: none;
 }
 
 #mainPhoto.ph {
   height: 100%;
 }
 
-#backBtn {
-  margin-top: 24px;
-  font-size: 34px;
-  padding: 14px 42px;
+#pauseMenu {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
-  border-color: transparent;
+}
+
+#pauseMenu[hidden],
+#pauseActions[hidden],
+#resumeCountdown[hidden] {
+  display: none;
+}
+
+#pausePanel {
+  width: 600px;
+  box-sizing: border-box;
+  padding: 48px;
+  background: var(--panel-background);
+  border-radius: 12px;
+  box-shadow: var(--photo-shadow);
+  text-align: center;
+  animation: screen-enter .2s ease-out both;
+}
+
+#pauseTitle {
+  color: var(--accent-color);
+  text-shadow: none;
+  font-size: 80px;
+  margin-bottom: 32px;
+}
+
+#pausePanel.counting-down {
+  width: auto;
+  padding: 0;
+  background: transparent;
   box-shadow: none;
+  animation: none;
+}
+
+#pausePanel.counting-down #pauseTitle {
+  display: none;
+}
+
+#pauseActions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#pauseActions button {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+#pauseActions button:hover {
+  background: var(--accent-hover);
+}
+
+#resumeCountdown {
+  color: var(--accent-color);
+  font-family: var(--font-ui);
+  font-size: 96px;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pausePanel {
+    animation: none;
+  }
 }
 
 #toast {
@@ -129,10 +233,9 @@
   overflow: hidden;
   text-align: center;
   border: 1px solid var(--surface-border);
-  border-top: 8px solid var(--accent-color);
-  border-radius: 22px;
+  border-radius: 12px;
   background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
-  box-shadow: 0 16px 40px rgba(12,55,22,.18), inset 0 1px 0 rgba(255,255,255,.7);
+  box-shadow: var(--photo-shadow);
 }
 
 #gameOverTitle {
@@ -184,6 +287,9 @@
 #gameOverActions button {
   min-width: 300px;
   font-size: 34px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 #gameOverPhotoPanel {
@@ -192,16 +298,16 @@
   left: 1400px;
   width: 496px;
   height: 1032px;
-  padding: 24px;
+  padding: 0;
+  overflow: hidden;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   background: linear-gradient(160deg, var(--panel-background), var(--surface-background));
-  border: 1px solid var(--surface-border);
-  border-top: 8px solid var(--accent-color);
-  border-radius: 22px;
-  box-shadow: 0 16px 40px rgba(12,55,22,.18);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--photo-shadow);
 }
 
 #gameOverPhotoWrap {
@@ -212,14 +318,14 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--panel-background);
-  box-shadow: 0 10px 24px rgba(0,0,0,.14);
+  box-shadow: none;
 }
 
 #gameOverPhoto {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 14px;
+  border-radius: 12px;
 }

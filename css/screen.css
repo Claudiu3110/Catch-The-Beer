@@ -5,8 +5,8 @@
   --font-script: "Kaushan Script", "Brush Script MT", cursive;
   --font-body: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
   --font-ui: "Inter", Arial, Helvetica, sans-serif;
-  --page-background: #2e8b3a;
-  --stage-background: #2e8b3a;
+  --page-background: #128333;
+  --stage-background: #128333;
   --panel-background: #fff;
   --surface-background: #fff;
   --surface-muted: #f1f1f1;
@@ -16,6 +16,10 @@
   --accent-color: #2e8b3a;
   --accent-hover: #256f2e;
   --title-text: #fff;
+  --decorative-accent: #fff;
+  --text-shadow: 0 2px 4px rgba(0, 0, 0, .35), 0 6px 18px rgba(0, 0, 0, .25);
+  --photo-shadow: 0 8px 18px rgba(0, 0, 0, .25), 0 20px 36px rgba(0, 0, 0, .2);
+  --photo-hover-shadow: 0 12px 24px rgba(0, 0, 0, .3), 0 24px 40px rgba(0, 0, 0, .22), 0 0 24px rgba(255, 255, 255, .12);
   --button-background: #fff;
   --button-hover: #f1f1f1;
   --button-text: #256f2e;
@@ -40,11 +44,22 @@ html, body {
 #viewportBeerBackground {
   position: fixed;
   inset: 0;
-  background: url("../assets/photos/misc/background.png") center / 100% 100% no-repeat;
-  filter: blur(0.4px);
+  background: radial-gradient(ellipse at 50% 35%, #21a142 0%, #128333 65%, #0d702c 100%);
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+}
+
+#viewportBeerBackground .backgroundProp {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: clamp(32px, var(--size), 300px);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+  filter: drop-shadow(4px 8px 3px rgba(0, 18, 6, .65))
+    drop-shadow(12px 24px 14px rgba(0, 18, 6, .45));
+  user-select: none;
 }
 
 #viewportBeerBackground[hidden] {
@@ -98,6 +113,7 @@ h1 {
   color: var(--title-text);
   font-size: 96px;
   letter-spacing: 0;
+  text-shadow: var(--text-shadow);
 }
 
 button {
@@ -120,6 +136,18 @@ button:hover {
 
 button:active {
   transform: translateY(1px) scale(.98);
+}
+
+#pauseActions button:focus,
+#photoViewerClose:focus,
+#changelogClose:focus {
+  outline: none;
+}
+
+#pauseActions button:focus-visible,
+#photoViewerClose:focus-visible,
+#changelogClose:focus-visible {
+  box-shadow: inset 0 0 0 2px #a1d7a8;
 }
 
 button:hover,
@@ -176,6 +204,8 @@ button:active {
   border-radius: 0;
 }
 
+#githubLink[hidden],
+#settingsLink[hidden],
 #changelogLink[hidden] {
   display: none;
 }
@@ -244,6 +274,8 @@ button:active {
 #changelogLink:hover svg,
 #settingsLink:hover svg {
   opacity: 1;
+  fill: var(--decorative-accent);
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, .3));
 }
 
 .ph {
@@ -256,28 +288,12 @@ button:active {
   text-align: center;
 }
 
-#changelogViewer {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  box-sizing: border-box;
-  background: transparent;
-}
-
 #changelogViewer[hidden] {
   display: none;
 }
 
-#changelogViewer:not([hidden]) #changelogPanel {
-  animation: screen-enter 0.2s ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  #changelogViewer:not([hidden]) #changelogPanel {
+  #changelogViewer.active {
     animation: none;
   }
 }
@@ -285,22 +301,16 @@ button:active {
 #changelogPanel {
   display: flex;
   flex-direction: column;
-  width: min(900px, 100%);
-  max-height: 100%;
+  height: 100%;
   box-sizing: border-box;
-  padding: 28px 32px;
-  background: var(--panel-background);
+  padding: 40px 48px;
   color: var(--main-text);
-  border: 1px solid var(--surface-border);
-  border-top: 8px solid var(--accent-color);
-  border-radius: 22px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
 }
 
 #changelogTitle {
-  margin: 0 0 16px;
+  margin: 0 0 32px;
   color: var(--accent-color);
-  font-size: 36px;
+  font-size: 80px;
   text-align: center;
 }
 
@@ -311,11 +321,10 @@ button:active {
   padding: 16px;
   overflow: auto;
   box-sizing: border-box;
-  background: var(--surface-muted);
-  border-radius: 10px;
+  background: transparent;
   color: var(--main-text);
   font-family: Consolas, "Courier New", monospace;
-  font-size: 15px;
+  font-size: 22px;
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -329,7 +338,7 @@ button:active {
 
 #changelogClose {
   align-self: center;
-  font-size: 22px;
+  font-size: 30px;
 }
 
 #photoViewer {
@@ -375,5 +384,5 @@ button:active {
 }
 
 #changelogClose:hover {
-  background: var(--panel-background);
+  background: var(--button-hover);
 }

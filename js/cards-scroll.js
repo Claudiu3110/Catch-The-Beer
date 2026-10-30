@@ -1,7 +1,6 @@
 (function () {
   ['cards', 'completionPhotos'].forEach(function (containerId) {
   var COLS = 3;
-  // Wait for the .8s transition plus the last card's .24s delay.
   var COOLDOWN = 1040;
   var cards = document.getElementById(containerId);
   if (!cards) return;
@@ -76,6 +75,12 @@
     render();
   }).observe(cards, { childList: true });
   render();
+
+  cards.addEventListener('restore-page', function (event) {
+    active = Number.isInteger(event.detail) ? event.detail : 0;
+    lockedUntil = 0;
+    render();
+  });
 
   cards.addEventListener('wheel', function (e) {
     e.preventDefault();
