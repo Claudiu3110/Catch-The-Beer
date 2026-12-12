@@ -56,5 +56,54 @@ function separateBackgroundProps() {
 }
 
 addEventListener("resize", separateBackgroundProps);
-randomizeBackgroundProps();
-initializeSettings().then(restoreSessionState);
+
+async function startApplication() {
+  const startedAt = performance.now();
+  const loadingBeerImages = [
+    "assets/photos/misc/beer.png",
+    "assets/photos/misc/beer2.png",
+    "assets/photos/misc/beer3.png",
+    "assets/photos/misc/beer4.png",
+    "assets/photos/misc/beerbig.png",
+  ];
+  const previousBeerKey = "catch-the-beer:last-loading-beer";
+  let previousBeerIndex = -1;
+  try {
+    const savedIndex = localStorage.getItem(previousBeerKey);
+    if (savedIndex !== null && Number.isInteger(Number(savedIndex)) &&
+        Number(savedIndex) >= 0 && Number(savedIndex) < loadingBeerImages.length) {
+      previousBeerIndex = Number(savedIndex);
+    }
+  } catch (error) {
+    console.warn("Could not restore the previous loading beer:", error);
+  }
+  const availableBeerIndices = loadingBeerImages
+    .map((_, index) => index)
+    .filter(index => index !== previousBeerIndex);
+  const loadingBeerIndex = availableBeerIndices[
+    Math.floor(Math.random() * availableBeerIndices.length)
+  ];
+  const loadingBeer = $("loadingBeer");
+  loadingBeer.src = loadingBeerImages[loadingBeerIndex];
+  try {
+    localStorage.setItem(previousBeerKey, String(loadingBeerIndex));
+  } catch (error) {
+    console.warn("Could not save the loading beer selection:", error);
+  }
+
+  await Promise.all([
+    randomizeBackgroundProps(),
+    initializeSettings(),
+  ]);
+  const remaining = Math.max(0, 3500 - (performance.now() - startedAt));
+  await new Promise(resolve => setTimeout(resolve, remaining));
+  document.body.classList.remove("is-loading");
+  const loadingScreen = $("loadingScreen");
+  loadingScreen.classList.add("loaded");
+  setTimeout(() => {
+    loadingScreen.hidden = true;
+    startMusic();
+  }, 600);
+}
+
+startApplication();

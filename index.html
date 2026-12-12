@@ -9,7 +9,15 @@
 <link rel="stylesheet" href="css/game.css">
 </head>
 
-<body>
+<body class="is-loading">
+<div id="loadingScreen" role="status" aria-live="polite">
+  <div id="loadingPanel">
+    <img id="loadingBeer" src="assets/photos/misc/beerbig.png" alt="" draggable="false">
+    <h1 id="loadingTitle">Prinde Berea</h1>
+    <p id="loadingText">Se incarca...</p>
+    <div id="loadingProgress" aria-hidden="true"><span></span></div>
+  </div>
+</div>
 <div id="viewportBeerBackground" aria-hidden="true" hidden>
   <img class="backgroundProp" src="assets/photos/misc/beerbig.png" alt="" draggable="false" style="--x:14%;--y:9%;--size:25vmin;--tilt:-24deg">
   <img class="backgroundProp" src="assets/photos/misc/beer3.png" alt="" draggable="false" style="--x:85%;--y:8%;--size:21vmin;--tilt:28deg">
@@ -69,8 +77,8 @@
     <div id="musicPanel" class="settingsPanel" role="tabpanel" hidden>
       <label id="musicLabel" for="musicTrackSelect">Muzica</label>
       <select id="musicTrackSelect"></select>
-      <label for="musicVolume"><span id="volumeLabel">Volum</span>: <output id="musicVolumeValue">50%</output></label>
-      <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.5">
+      <label for="musicVolume"><span id="volumeLabel">Volum</span>: <output id="musicVolumeValue">5%</output></label>
+      <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.05">
     </div>
 
     <button id="settingsBackBtn" type="button">Inapoi la meniu</button>
@@ -148,7 +156,6 @@
 <script src="js/game.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/cards-scroll.js"></script>
-<script src="js/session-state.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

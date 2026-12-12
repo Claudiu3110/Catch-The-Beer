@@ -1,4 +1,11 @@
 window.CHANGELOG_TEXT = `
+Changelog 2.0.0
+
+== Moved the game to an Electron app. Download it from the Releases page to play offline without opening a browser.
+== Added a loading screen.
+== Changed the default music volume to 5%.
+== Changed the spawn rate to keep the same number of beers falling at higher levels as it previously kept spawning fewer bottles.
+== Added 6 new girls.
 Changelog 1.0.5
 
 == Updated the menus with a new title, matching animations, and improved shadows.
@@ -8,7 +15,6 @@ Changelog 1.0.5
 == Removed the main menu button and made the photo fill the whole tab.
 == Added a pause menu. Press Space to pause, then resume with a two-second countdown or return to the main menu.
 == Moved the position of the score and lives.
-== Added automatic saving so refreshing or reopening the site restores your last screen and game progress.
 == Changed the required points to unlock the next photo.
 
 Changelog 1.0.4

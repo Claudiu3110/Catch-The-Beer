@@ -11,7 +11,7 @@ function pickRandomTrackId(excludeId) {
 }
 
 let musicTrackId = pickRandomTrackId();
-let musicVolume = 0.5;
+let musicVolume = 0.05;
 let musicAudioContext;
 let musicTimer;
 let musicStep = 0;
@@ -82,7 +82,7 @@ function restoreSettings(saved) {
   }
   musicVolume = Number.isFinite(saved.musicVolume) && saved.musicVolume >= 0 && saved.musicVolume <= 1
     ? saved.musicVolume
-    : 0.5;
+    : 0.05;
   currentLanguage = isKnownLanguage(saved.language) ? saved.language : "ro";
 }
 
@@ -112,6 +112,8 @@ function buildMusicOptions() {
 function applyLanguage() {
   document.documentElement.lang = currentLanguage;
   document.title = t("pageTitle");
+  $("loadingTitle").textContent = t("menuTitle");
+  $("loadingText").textContent = t("loading");
 
   const setText = (id, key) => { $(id).textContent = t(key); };
   setText("chooseTitle", "menuTitle");
@@ -184,19 +186,12 @@ async function initializeSettings() {
   showSettingsTab("display");
   updateBeerBackgroundVisibility();
   buildChooseScreen();
-  startMusic();
 
   try {
     settingsDatabase = await openSettingsDatabase();
     const saved = await loadSettings();
-    const initialTrackId = musicTrackId;
     restoreSettings(saved);
     applyLanguage();
-    if (musicTrackId !== initialTrackId) {
-      startMusic();
-    } else if (fileMusicAudio) {
-      fileMusicAudio.volume = musicVolume;
-    }
     if (saved && (
       "customGirls" in saved ||
       "girls" in saved ||
@@ -294,7 +289,6 @@ function buildChooseScreen() {
     const cover = photoElement(girl, 0, undefined, true);
     card.appendChild(cover);
     card.onclick = () => {
-      playRandomTrack();
       startGame(i);
     };
     $("cards").appendChild(card);
@@ -393,7 +387,6 @@ addEventListener("keydown", event => {
 });
 $("completionBackBtn").onclick = () => { buildChooseScreen(); showScreen("chooseScreen"); };
 $("gameOverNewGameBtn").onclick = () => {
-  playRandomTrack();
   startGame(currentGirlIndex);
 };
 $("gameOverBackBtn").onclick = () => { buildChooseScreen(); showScreen("chooseScreen"); };
@@ -406,7 +399,7 @@ function setMusicUnlocked() {
 }
 
 function unlockMusic() {
-  if (musicUnlocked) return;
+  if (musicUnlocked || !$("loadingScreen").hidden) return;
   startMusic();
 }
 addEventListener("pointerdown", unlockMusic);
@@ -431,27 +424,41 @@ function stopMusic() {
 }
 
 function startMusic() {
-  stopMusic();
   const tracks = [GAME_SETTINGS.mainMusic, ...GAME_SETTINGS.additionalMusic];
   const track = tracks.find(item => item.id === musicTrackId);
-  if (!track || musicTrackId === "none") return;
+  if (!track || musicTrackId === "none") {
+    stopMusic();
+    return;
+  }
+  if (track.src && fileMusicAudio &&
+      fileMusicAudio.src === new URL(track.src, document.baseURI).href &&
+      !fileMusicAudio.paused && !fileMusicAudio.ended) {
+    return;
+  }
+  stopMusic();
   const generation = musicPlaybackGeneration;
 
   if (track.src) {
-    fileMusicAudio = new Audio();
-    fileMusicAudio.preload = "auto";
-    fileMusicAudio.loop = true;
-    fileMusicAudio.volume = musicVolume;
-    fileMusicAudio.src = track.src;
-    fileMusicAudio.load();
-    fileMusicAudio.play().catch(error => {
+    const audio = new Audio();
+    fileMusicAudio = audio;
+    audio.preload = "auto";
+    audio.loop = false;
+    audio.volume = musicVolume;
+    audio.src = track.src;
+    audio.load();
+    audio.addEventListener("ended", () => {
+      if (generation === musicPlaybackGeneration && fileMusicAudio === audio) {
+        playRandomTrack();
+      }
+    });
+    audio.play().catch(error => {
       if (error.name === "NotAllowedError") {
         musicUnlocked = false;
       } else if (error.name !== "AbortError") {
         console.error(`Could not play music file "${track.src}":`, error);
       }
     });
-    fileMusicAudio.addEventListener("playing", setMusicUnlocked, { once: true });
+    audio.addEventListener("playing", setMusicUnlocked, { once: true });
     return;
   }
 
@@ -567,6 +574,25 @@ async function translateLine(line, lang, translator) {
   return data.responseData.translatedText;
 }
 
+function splitTranslationChunks(text, maxLength = 400) {
+  const chunks = [];
+  let lines = [];
+  let length = 0;
+
+  for (const line of text.split("\n")) {
+    const lineLength = line.length + (lines.length ? 1 : 0);
+    if (lines.length && length + lineLength > maxLength) {
+      chunks.push(lines.join("\n"));
+      lines = [];
+      length = 0;
+    }
+    length += line.length + (lines.length ? 1 : 0);
+    lines.push(line);
+  }
+  if (lines.length) chunks.push(lines.join("\n"));
+  return chunks;
+}
+
 async function translateChangelog(english, lang) {
   if (lang === "en") return english;
 
@@ -586,10 +612,23 @@ async function translateChangelog(english, lang) {
     }
   } catch (error) { translator = null; }
 
-  const lines = english.split("\n");
-  const out = [];
-  for (const line of lines) out.push(await translateLine(line, lang, translator));
-  let result = out.join("\n");
+  let result;
+  if (translator) {
+    result = await translator.translate(english);
+  } else {
+    const chunks = splitTranslationChunks(english);
+    const translatedChunks = new Array(chunks.length);
+    let nextChunk = 0;
+    async function translateNextChunk() {
+      while (nextChunk < chunks.length) {
+        const index = nextChunk++;
+        translatedChunks[index] = await translateLine(chunks[index], lang, null);
+      }
+    }
+    const workers = Math.min(4, chunks.length);
+    await Promise.all(Array.from({ length: workers }, () => translateNextChunk()));
+    result = translatedChunks.join("\n");
+  }
 
   if (lang === "ro") result = result.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 

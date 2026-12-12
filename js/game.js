@@ -49,6 +49,34 @@ const GAME_SETTINGS = {
       folder: "assets/photos/girls/er",
       photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
     },
+      {
+      folder: "assets/photos/girls/ad",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+      {
+      folder: "assets/photos/girls/mm",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+      {
+      folder: "assets/photos/girls/rr",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+      {
+      folder: "assets/photos/girls/md",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+      
+    },
+     {
+      folder: "assets/photos/girls/pg",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+     {
+      folder: "assets/photos/girls/al",
+      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
+    },
+    
+    
+
   ],
 
   menuTagline: {
@@ -67,12 +95,11 @@ const GAME_SETTINGS = {
   beerSpeedMinimum: 200,
   beerSpeedRandomRange: 80,
   beerSpeedPerPoint: 3,
-  speedIncreasePerPhoto: 0.5,
+  speedIncreasePerPhoto: 0.2,
 
   photoChangePauseSeconds: 2,
-  firstSpawnDelay: 1.5,
-  minimumSpawnDelay: 0.6,
-  spawnDelayReductionPerPoint: 0.08,
+  targetFallingBottles: 4,
+  minimumSpawnDelay: 0.05,
 
   lives: {
     enabled: true,
@@ -95,7 +122,7 @@ const GAME_SETTINGS = {
   mainMusic: {
     id: "ochiitai",
     name: "Ochii Tai",
-    src: "misc/music/ochiitai.mp3",
+    src: "assets/music/ochiitai.mp3",
   },
 
   additionalMusic: [
@@ -117,6 +144,7 @@ const TRANSLATIONS = {
   ro: {
     pageTitle: "Prinde Berea",
     menuTitle: "Prinde Berea",
+    loading: "Se incarca...",
     menuSubtitle: "Alege o fata",
     menuTagline: "Dezbraca-ne!",
     settings: "Setari",
@@ -153,6 +181,7 @@ const TRANSLATIONS = {
   en: {
     pageTitle: "Catch the Beer",
     menuTitle: "Catch The Beer",
+    loading: "Loading...",
     menuSubtitle: "Choose a girl",
     menuTagline: "Undress us!",
     settings: "Settings",
@@ -373,6 +402,21 @@ function spawnItem() {
   });
 }
 
+function getSpawnDelay() {
+  const levelSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+  const averageSpeed = (
+    GAME_SETTINGS.beerSpeedMinimum +
+    GAME_SETTINGS.beerSpeedRandomRange / 2 +
+    score * GAME_SETTINGS.beerSpeedPerPoint
+  ) * levelSpeedMultiplier;
+  const crateTop = H - GAME_SETTINGS.catcherHeight - 10;
+  const fallingDistance = crateTop + 40 + 80;
+  return Math.max(
+    GAME_SETTINGS.minimumSpawnDelay,
+    fallingDistance / averageSpeed / GAME_SETTINGS.targetFallingBottles
+  );
+}
+
 function getNextBeerImage() {
   if (beerSpawnIndex >= beerSpawnOrder.length) {
     beerSpawnOrder = beerImages.map((_, index) => index);
@@ -433,10 +477,7 @@ function gameLoop(now) {
   spawnTimer -= dt;
   if (spawnTimer <= 0) {
     spawnItem();
-    spawnTimer = Math.max(
-      GAME_SETTINGS.minimumSpawnDelay,
-      GAME_SETTINGS.firstSpawnDelay - score * GAME_SETTINGS.spawnDelayReductionPerPoint
-    );
+    spawnTimer = getSpawnDelay();
   }
 
   const crateTop = H - crate.h - 10;
