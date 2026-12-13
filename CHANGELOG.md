@@ -1,3 +1,10 @@
+Changelog 1.0.7
+
+== The translation from English to Romanian in the changelog now is faster.  
+== Added a icon to the site tab.  
+== Added the ability to zoom in onto the photos, using the mouse wheel pointing to where you want to zoom in.  
+== Resized some photos.  
+
 Changelog 1.0.6
 
 == Added a loading screen.  
