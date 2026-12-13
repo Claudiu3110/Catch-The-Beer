@@ -2,7 +2,14 @@
 
 An old romanian game where you get to undress hot girls.
 
-[Play the game](https://game.catchthebeer.workers.dev/)
+ [Play the game](https://game.catchthebeer.workers.dev/) 
+  
+  
+  
+  
+Have an idea or found a bug? [Open an issue](https://github.com/Claudiu3110/Catch-The-Beer/issues).
+
+Want to contribute a change? [Create a pull request](https://github.com/Claudiu3110/Catch-The-Beer/pulls).
 
 ## Screenshots
 
