@@ -1,11 +1,11 @@
 window.CHANGELOG_TEXT = `
-Changelog 2.0.0
+Changelog 1.0.6
 
-== Moved the game to an Electron app. Download it from the Releases page to play offline without opening a browser.
 == Added a loading screen.
 == Changed the default music volume to 5%.
 == Changed the spawn rate to keep the same number of beers falling at higher levels as it previously kept spawning fewer bottles.
 == Added 6 new girls.
+
 Changelog 1.0.5
 
 == Updated the menus with a new title, matching animations, and improved shadows.
