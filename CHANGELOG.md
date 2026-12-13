@@ -4,6 +4,7 @@ Changelog 1.0.6
 == Changed the default music volume to 5%.  
 == Changed the spawn rate to keep the same number of beers falling at higher levels as it previously kept spawning fewer bottles.  
 == Added 6 new girls.  
+
 Changelog 1.0.5  
 
 == Updated the menus with a new title, matching animations, and improved shadows.  

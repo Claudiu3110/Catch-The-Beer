@@ -225,7 +225,8 @@ function photoElement(girl, index, className, deferred = false) {
   return ph;
 }
 
-let completionShortcutPresses = 0;
+const completionShortcutSequence = ["1", "0", "8", "9", "2"];
+let completionShortcutPosition = 0;
 let completionShortcutLastPress = 0;
 let settingsReturnScreen = "chooseScreen";
 
@@ -252,7 +253,7 @@ function showScreen(id) {
     resumeCountdownTimer = null;
     showPauseMenu();
   }
-  completionShortcutPresses = 0;
+  completionShortcutPosition = 0;
   $("gameStats").hidden = id !== "gameScreen";
   $("gameControls").hidden = id !== "gameScreen";
   $("changelogViewer").hidden = id !== "changelogViewer";
@@ -510,18 +511,26 @@ addEventListener("keydown", event => {
   const editing = event.target instanceof Element &&
     event.target.closest("input, textarea, select, [contenteditable]");
   if (!running || gamePaused || !$("gameScreen").classList.contains("active") || editing ||
-      event.ctrlKey || event.altKey || event.metaKey || event.key !== "1") {
-    completionShortcutPresses = 0;
+      event.ctrlKey || event.altKey || event.metaKey) {
+    completionShortcutPosition = 0;
     return;
   }
 
   const now = performance.now();
-  completionShortcutPresses = now - completionShortcutLastPress <= 2000
-    ? completionShortcutPresses + 1
-    : 1;
-  completionShortcutLastPress = now;
+  if (completionShortcutPosition > 0 && now - completionShortcutLastPress > 2000) {
+    completionShortcutPosition = 0;
+  }
 
-  if (completionShortcutPresses === 3) {
+  if (event.key !== completionShortcutSequence[completionShortcutPosition]) {
+    completionShortcutPosition = 0;
+    return;
+  }
+
+  completionShortcutLastPress = now;
+  completionShortcutPosition++;
+
+  if (completionShortcutPosition === completionShortcutSequence.length) {
+    completionShortcutPosition = 0;
     unlockedCount = currentGirl.photos.length;
     Object.keys(keys).forEach(key => { keys[key] = false; });
     showCompletionScreen();
@@ -549,6 +558,7 @@ function showCompletionScreen() {
 function openPhotoViewer(src, alt) {
   const viewer = $("photoViewer");
   const image = $("photoViewerImage");
+  resetPhotoZoom();
   image.src = src;
   image.alt = alt;
   viewer.hidden = false;
@@ -558,10 +568,27 @@ function openPhotoViewer(src, alt) {
 function closePhotoViewer() {
   $("photoViewer").hidden = true;
   $("photoViewerImage").removeAttribute("src");
+  resetPhotoZoom();
 }
 
 let changelogRequest = 0;
 let changelogReturnScreen = "chooseScreen";
+let photoZoom = 1;
+
+function updatePhotoZoom() {
+  $("photoViewerImage").style.setProperty("--photo-zoom", String(photoZoom));
+}
+
+function changePhotoZoom(amount) {
+  photoZoom = Math.min(4, Math.max(1, photoZoom + amount));
+  updatePhotoZoom();
+}
+
+function resetPhotoZoom() {
+  photoZoom = 1;
+  $("photoViewerImage").style.removeProperty("transform-origin");
+  updatePhotoZoom();
+}
 
 async function translateLine(line, lang, translator) {
   if (!line.trim()) return line;
@@ -595,6 +622,11 @@ function splitTranslationChunks(text, maxLength = 400) {
 
 async function translateChangelog(english, lang) {
   if (lang === "en") return english;
+  if (lang === "ro" && window.CHANGELOG_TEXT_RO) {
+    const bundled = window.CHANGELOG_TEXT_RO.trim();
+    try { localStorage.setItem(`changelog:${lang}:${english}`, bundled); } catch (error) { /* ignore */ }
+    return bundled;
+  }
 
   const cacheKey = `changelog:${lang}:${english}`;
   try {
@@ -672,8 +704,19 @@ addEventListener("keydown", event => {
   }
 });
 
-$("photoViewer").onclick = closePhotoViewer;
+$("photoViewer").onclick = event => {
+  if (event.target === $("photoViewer")) closePhotoViewer();
+};
 $("photoViewerClose").onclick = closePhotoViewer;
+$("photoViewerImage").addEventListener("wheel", event => {
+  event.preventDefault();
+  const image = event.currentTarget;
+  const bounds = image.getBoundingClientRect();
+  const originX = ((event.clientX - bounds.left) / bounds.width) * 100;
+  const originY = ((event.clientY - bounds.top) / bounds.height) * 100;
+  image.style.transformOrigin = `${originX}% ${originY}%`;
+  changePhotoZoom(event.deltaY < 0 ? 0.25 : -0.25);
+}, { passive: false });
 addEventListener("keydown", event => {
   if (event.key === "Escape" && !$("photoViewer").hidden) {
     closePhotoViewer();
