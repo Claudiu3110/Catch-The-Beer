@@ -6,13 +6,13 @@ function saveSessionState() {
   const game = currentGirl && crate ? {
     girlIndex: currentGirlIndex,
     cover: currentGirl.photos[0],
-    score, unlockedCount, livesRemaining,
+    score, unlockedCount, livesRemaining, extraLives, extraLivesCollected, extraLifeLevels,
     crateX: crate.x, spawnTimer, running: Boolean(running), paused: gamePaused,
     photoPause: Math.max(0, photoPauseUntil - performance.now()),
     beerSpawnOrder, beerSpawnIndex,
     items: items.map(item => ({
       x: item.x, y: item.y, speed: item.speed,
-      beerIndex: beerImages.indexOf(item.beer),
+      beerIndex: item.isExtraLife ? -1 : beerImages.indexOf(item.beer),
     })),
   } : null;
   const photo = $("photoViewerImage");
@@ -50,7 +50,18 @@ async function restoreSessionState() {
       Number.isInteger(game.unlockedCount) && game.unlockedCount >= 1 &&
       game.unlockedCount <= girls[game.girlIndex].photos.length &&
       Number.isInteger(game.livesRemaining) && game.livesRemaining >= 0 &&
-      game.livesRemaining <= GAME_SETTINGS.lives.count && Array.isArray(game.items);
+      game.livesRemaining <= GAME_SETTINGS.lives.count + game.score &&
+      (game.extraLives === undefined || Number.isInteger(game.extraLives) &&
+        game.extraLives >= 0 && game.extraLives <= game.livesRemaining) &&
+      (game.extraLivesCollected === undefined ||
+        Number.isInteger(game.extraLivesCollected) &&
+        game.extraLivesCollected >= 0 &&
+        game.extraLivesCollected <= GAME_SETTINGS.extraLife.maxPerGame &&
+        Array.isArray(game.extraLifeLevels) &&
+        game.extraLifeLevels.length <= game.extraLivesCollected &&
+        game.extraLifeLevels.every(level =>
+          Number.isInteger(level) && level >= 1 && level <= game.unlockedCount)) &&
+      Array.isArray(game.items);
 
     if (validGame) {
       currentGirlIndex = game.girlIndex;
@@ -58,7 +69,21 @@ async function restoreSessionState() {
       ensureUnlockPoints(currentGirl.photos.length);
       score = game.score;
       unlockedCount = game.unlockedCount;
+      updateGameProgress();
       livesRemaining = game.livesRemaining;
+      extraLives = Number.isInteger(game.extraLives)
+        ? game.extraLives
+        : Math.max(0, game.livesRemaining - GAME_SETTINGS.lives.count);
+      if (Number.isInteger(game.extraLivesCollected)) {
+        extraLivesCollected = game.extraLivesCollected;
+        extraLifeLevels = [...game.extraLifeLevels];
+      } else {
+        extraLivesCollected = Math.min(
+          GAME_SETTINGS.extraLife.maxPerGame,
+          Math.max(extraLives, game.livesRemaining - GAME_SETTINGS.lives.count)
+        );
+        extraLifeLevels = Array(extraLivesCollected).fill(game.unlockedCount);
+      }
       crate = {
         x: Math.max(0, Math.min(W - GAME_SETTINGS.catcherWidth, game.crateX)),
         w: GAME_SETTINGS.catcherWidth, h: GAME_SETTINGS.catcherHeight,
@@ -66,8 +91,13 @@ async function restoreSessionState() {
       spawnTimer = game.spawnTimer;
       photoPauseUntil = performance.now() + Math.max(0, Number(game.photoPause) || 0);
       items = game.items.filter(item => Number.isInteger(item.beerIndex) &&
-        beerImages[item.beerIndex] && [item.x, item.y, item.speed].every(Number.isFinite))
-        .map(({ beerIndex, ...item }) => ({ ...item, beer: beerImages[beerIndex] }));
+        (item.beerIndex === -1 || beerImages[item.beerIndex]) &&
+        [item.x, item.y, item.speed].every(Number.isFinite))
+        .map(({ beerIndex, ...item }) => ({
+          ...item,
+          beer: beerIndex === -1 ? extraLifeBeer : beerImages[beerIndex],
+          isExtraLife: beerIndex === -1,
+        }));
       beerSpawnOrder = Array.isArray(game.beerSpawnOrder)
         ? game.beerSpawnOrder.filter(index => Number.isInteger(index) && beerImages[index]) : [];
       beerSpawnIndex = Math.max(0, Math.min(beerSpawnOrder.length, Number(game.beerSpawnIndex) || 0));
@@ -119,7 +149,7 @@ async function restoreSessionState() {
       running = Boolean(game.running) && (!livesEnabled || livesRemaining > 0);
       if (game.paused && running) showPauseMenu();
       lastTime = performance.now();
-      if (running) requestAnimationFrame(gameLoop);
+      if (running) scheduleGameLoop();
     }
   } catch (error) {
     console.warn("Could not restore the previous view:", error);

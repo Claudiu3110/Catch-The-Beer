@@ -1,233 +1,3 @@
-const GAME_SETTINGS = {
-
-  standardGirls: [
-    {
-      folder: "assets/photos/girls/ec",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/lg",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/na",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/ms",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/lc",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/fm",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/lr",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/sb",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/af",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/nk",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    {
-      folder: "assets/photos/girls/sd",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-        {
-      folder: "assets/photos/girls/er",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-      {
-      folder: "assets/photos/girls/ad",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-      {
-      folder: "assets/photos/girls/mm",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-      {
-      folder: "assets/photos/girls/rr",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-      {
-      folder: "assets/photos/girls/md",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-      
-    },
-     {
-      folder: "assets/photos/girls/pg",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-     {
-      folder: "assets/photos/girls/al",
-      photoNames: ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png"],
-    },
-    
-    
-
-  ],
-
-  menuTagline: {
-    fontSize: 50,
-    angle: 45,
-    top: 180,
-    left: 1590,
-    width: 330,
-  },
-
-  catcherImagePath: "assets/photos/misc/catcher.png",
-  lifeBottleImagePath: "assets/photos/misc/beer-red.png",
-  catcherWidth: 210,
-  catcherHeight: 164,
-  crateSpeed: 900,
-  beerSpeedMinimum: 200,
-  beerSpeedRandomRange: 80,
-  beerSpeedPerPoint: 3,
-  speedIncreasePerPhoto: 0.2,
-
-  photoChangePauseSeconds: 2,
-  targetFallingBottles: 4,
-  minimumSpawnDelay: 0.05,
-
-  lives: {
-    enabled: true,
-    count: 3,
-  },
-
-
-  beerImages: [
-    { path: "assets/photos/misc/beer.png", width: 250, height: 450 },
-    { path: "assets/photos/misc/beer2.png", width: 100, height: 150 },
-    { path: "assets/photos/misc/beer3.png", width: 80, height: 150 },
-    { path: "assets/photos/misc/beer4.png", width: 100, height: 150 },
-    { path: "assets/photos/misc/beerbig.png", width: 100, height: 150 },
-  ],
-
-  photoUnlockPoints: [25, 50, 85, 120, 180, 250],
-  bottlePoints: 1,
-
-
-  mainMusic: {
-    id: "ochiitai",
-    name: "Ochii Tai",
-    src: "assets/music/ochiitai.mp3",
-  },
-
-  additionalMusic: [
-    { id: "inimamaiars", name: "La inima m-ai ars", src: "assets/music/inimamaiars.mp3" },
-    { id: "parroscat", name: "Fata cu par roscat", src: "assets/music/parroscat.mp3" },
-    { id: "dragostedintei", name: "Dragoste de intei", src: "assets/music/dragostedintei.mp3" },
-    { id: "haiinmercedes", name: "Hai in Mercedes", src: "assets/music/haiinmercedes.mp3" },
-    { id: "jumatatetujumatat", name: "Jumatate tu jumatate eu", src: "assets/music/jumatatetujumatateeu.mp3" },
-    { id: "nupottraifaratine", name: "Nu pot trai fara tine", src: "assets/music/nupottraifaratine.mp3" },
-    { id: "saiubestidouafemei", name: "Sa iubesti doua femei", src: "assets/music/saiubestidouafemei.mp3" },
-    { id: "dalibomba", name: "Dali Bomba", src: "assets/music/dalibomba.mp3" },
-    { id: "multabranzatelemea", name: "Multa branza telemea", src: "assets/music/multabranzatelemea.mp3" },
-
-  ],
-};
-
-
-const TRANSLATIONS = {
-  ro: {
-    pageTitle: "Prinde Berea",
-    menuTitle: "Prinde Berea",
-    loading: "Se incarca...",
-    menuSubtitle: "Alege o fata",
-    menuTagline: "Dezbraca-ne!",
-    settings: "Setari",
-    tabDisplay: "Afisare",
-    tabMusic: "Muzica",
-    language: "Limba",
-    music: "Muzica",
-    volume: "Volum",
-    off: "Oprit",
-    backToMenu: "Inapoi la meniu",
-    back: "Inapoi",
-    resumeGame: "Continua jocul",
-    paused: "Pauza",
-    mainMenu: "Meniu principal",
-    congratulations: "Felicitari!",
-    completionMessage: "Ai deblocat toate pozele!",
-    backToGirls: "Inapoi la meniu",
-    gameOver: "GAME OVER",
-    beersCaught: "Beri prinse",
-    points: "Puncte",
-    lives: "Vieti",
-    newGame: "Joc nou",
-    close: "Inchide",
-    githubLabel: "Viziteaza Claudiu3110 pe GitHub",
-    changelogLabel: "Deschide istoricul modificarilor",
-    changelogTitle: "Istoric modificari",
-    changelogLoading: "Se incarca...",
-    photoViewerLabel: "Poza pe tot ecranul",
-    closePhotoLabel: "Inchide poza",
-    photo: "Poza",
-    livesRemaining: (remaining, total) => `Vieti ramase: ${remaining} din ${total}`,
-    persistenceError: "Pusca sistemu boss",
-  },
-  en: {
-    pageTitle: "Catch the Beer",
-    menuTitle: "Catch The Beer",
-    loading: "Loading...",
-    menuSubtitle: "Choose a girl",
-    menuTagline: "Undress us!",
-    settings: "Settings",
-    tabDisplay: "Display",
-    tabMusic: "Music",
-    language: "Language",
-    music: "Music",
-    volume: "Volume",
-    off: "Off",
-    backToMenu: "Back to menu",
-    back: "Back",
-    resumeGame: "Resume game",
-    paused: "Paused",
-    mainMenu: "Main menu",
-    congratulations: "Congratulations!",
-    completionMessage: "You unlocked all the photos!",
-    backToGirls: "Back to menu",
-    gameOver: "GAME OVER",
-    beersCaught: "Beers caught",
-    points: "Points",
-    lives: "Lives",
-    newGame: "New game",
-    close: "Close",
-    githubLabel: "Visit Claudiu3110 on GitHub",
-    changelogLabel: "Open the changelog",
-    changelogTitle: "Changelog",
-    changelogLoading: "Loading...",
-    photoViewerLabel: "Full-screen photo",
-    closePhotoLabel: "Close full-screen photo",
-    photo: "Photo",
-    livesRemaining: (remaining, total) => `Lives remaining: ${remaining} of ${total}`,
-    persistenceError: "The system broke, boss",
-  },
-};
-
-let currentLanguage = "ro";
-
-function t(key, ...args) {
-  const value = TRANSLATIONS[currentLanguage]?.[key] ?? TRANSLATIONS.ro[key] ?? key;
-  return typeof value === "function" ? value(...args) : value;
-}
-
-function isKnownLanguage(code) {
-  return Object.prototype.hasOwnProperty.call(TRANSLATIONS, code);
-}
-
 const $ = id => document.getElementById(id);
 
 
@@ -248,7 +18,7 @@ let girls = cloneGirls(GAME_SETTINGS.standardGirls);
 
 
 
-const beerImages = GAME_SETTINGS.beerImages.map(({ path, width, height }) => {
+function loadBeerImage({ path, width, height }) {
   const image = new Image();
   const beer = { image, width, height, renderedImage: null, renderedWidth: 0, renderedHeight: 0 };
   image.onload = () => {
@@ -269,7 +39,10 @@ const beerImages = GAME_SETTINGS.beerImages.map(({ path, width, height }) => {
   image.onerror = () => console.error(`Could not load beer image: ${path}`);
   image.src = path;
   return beer;
-});
+}
+
+const beerImages = GAME_SETTINGS.beerImages.map(loadBeerImage);
+const extraLifeBeer = loadBeerImage(GAME_SETTINGS.extraLife);
 
 const catcherImage = new Image();
 catcherImage.onerror = () => console.error(`Could not load catcher image: ${GAME_SETTINGS.catcherImagePath}`);
@@ -316,6 +89,8 @@ ensureUnlockPoints(getMaxPhotoCount(GAME_SETTINGS.standardGirls));
 
 const canvas = $("gameCanvas");
 const ctx = canvas.getContext("2d");
+const gameScreenElement = $("gameScreen");
+const stageElement = $("stage");
 const W = 1340, H = 1012;
 
 function updateCanvasResolution() {
@@ -326,14 +101,52 @@ function updateCanvasResolution() {
 }
 
 
-let currentGirl, currentGirlIndex, unlockedCount, score, items, crate, running, lastTime, spawnTimer, livesRemaining;
+let currentGirl, currentGirlIndex, unlockedCount, score, items, crate, running, lastTime, spawnTimer, livesRemaining, extraLives;
+let extraLivesCollected = 0;
+let extraLifeLevels = [];
+let nextItems = [];
 let beerSpawnOrder = [];
 let beerSpawnIndex = 0;
 let photoPauseUntil = 0;
 let gamePaused = false;
+let gameFrameRequest = 0;
+let gameSleepTimer;
 const keys = {};
 
+function stopGameLoop() {
+  if (gameFrameRequest) cancelAnimationFrame(gameFrameRequest);
+  gameFrameRequest = 0;
+  clearTimeout(gameSleepTimer);
+  gameSleepTimer = undefined;
+}
+
+function scheduleGameLoop() {
+  if (!running || gamePaused || !gameScreenElement.classList.contains("active") || stageElement.hidden ||
+      gameFrameRequest || gameSleepTimer) {
+    return;
+  }
+  const photoPauseRemaining = photoPauseUntil - performance.now();
+  if (photoPauseRemaining > 0) {
+    gameSleepTimer = setTimeout(() => {
+      gameSleepTimer = undefined;
+      lastTime = performance.now();
+      scheduleGameLoop();
+    }, photoPauseRemaining);
+    return;
+  }
+  gameFrameRequest = requestAnimationFrame(now => {
+    gameFrameRequest = 0;
+    gameLoop(now);
+  });
+}
+
+function wakeGameLoop() {
+  stopGameLoop();
+  scheduleGameLoop();
+}
+
 function startGame(girlIndex) {
+  stopGameLoop();
   resetPauseMenu();
   currentGirlIndex = girlIndex;
   currentGirl   = girls[girlIndex];
@@ -341,7 +154,11 @@ function startGame(girlIndex) {
   unlockedCount = 1;                       
   score         = 0;
   livesRemaining = GAME_SETTINGS.lives.count;
+  extraLives    = 0;
+  extraLivesCollected = 0;
+  extraLifeLevels = [];
   items         = [];
+  nextItems.length = 0;
   crate         = {
     x: W / 2 - GAME_SETTINGS.catcherWidth / 2,
     w: GAME_SETTINGS.catcherWidth,
@@ -353,12 +170,13 @@ function startGame(girlIndex) {
   lastTime      = performance.now();
 
   $("score").textContent = "0";
+  updateGameProgress();
   $("lives").hidden = !livesEnabled;
   $("livesGroup").hidden = !livesEnabled;
   updateLivesDisplay();
   showScreen("gameScreen");
   updateSidePanel(0);
-  requestAnimationFrame(gameLoop);
+  scheduleGameLoop();
 }
 
 
@@ -366,6 +184,7 @@ function handleMissedBottle() {
   if (!livesEnabled) return;
 
   livesRemaining--;
+  if (extraLives > 0) extraLives--;
   updateLivesDisplay();
   if (livesRemaining <= 0) {
     showGameOverScreen();
@@ -377,25 +196,77 @@ function updateLivesDisplay() {
   lives.replaceChildren();
   lives.setAttribute(
     "aria-label",
-    t("livesRemaining", livesRemaining, GAME_SETTINGS.lives.count)
+    t("livesRemaining", livesRemaining)
   );
   for (let life = 0; life < livesRemaining; life++) {
     const bottle = document.createElement("img");
     bottle.className = "life-bottle";
-    bottle.src = GAME_SETTINGS.lifeBottleImagePath;
+    bottle.src = life < livesRemaining - extraLives
+      ? GAME_SETTINGS.lifeBottleImagePath
+      : GAME_SETTINGS.extraLife.path;
     bottle.alt = "";
     bottle.setAttribute("aria-hidden", "true");
     lives.appendChild(bottle);
   }
 }
 
+function updateGameProgress() {
+  const maximumScore = unlockPoints[Math.max(0, currentGirl.photos.length - 2)] || 0;
+  const thresholds = unlockPoints.slice(0, Math.max(0, currentGirl.photos.length - 1));
+  const markerSignature = `${maximumScore}:${thresholds.join(",")}`;
+  const markers = $("gameProgressMarkers");
+  if (markers.dataset.thresholds !== markerSignature) {
+    const fragment = document.createDocumentFragment();
+    thresholds.forEach(threshold => {
+      const marker = document.createElement("span");
+      marker.style.left = `${maximumScore > 0 ? threshold / maximumScore * 100 : 0}%`;
+      fragment.appendChild(marker);
+    });
+    markers.replaceChildren(fragment);
+    markers.dataset.thresholds = markerSignature;
+  }
+  const progress = maximumScore > 0
+    ? Math.max(0, Math.min(1, score / maximumScore))
+    : 1;
+  $("gameProgressTrack").setAttribute("aria-valuemax", String(maximumScore));
+  $("gameProgressTrack").setAttribute("aria-valuenow", String(Math.min(score, maximumScore)));
+  $("gameProgressTrack").setAttribute("aria-valuetext", `${Math.round(progress * 100)}%`);
+  $("gameProgressFill").style.width = `${progress * 100}%`;
+}
+
+function collectExtraLife() {
+  if (!livesEnabled || extraLivesCollected >= GAME_SETTINGS.extraLife.maxPerGame ||
+      extraLifeLevels.includes(unlockedCount)) {
+    return false;
+  }
+  livesRemaining++;
+  extraLives++;
+  extraLivesCollected++;
+  extraLifeLevels.push(unlockedCount);
+  updateLivesDisplay();
+  return true;
+}
+
+function getExtraLifeSpawnChance() {
+  if (!livesEnabled || extraLivesCollected >= GAME_SETTINGS.extraLife.maxPerGame ||
+      items.some(item => item.isExtraLife)) {
+    return 0;
+  }
+  if (extraLivesCollected === 0) return GAME_SETTINGS.extraLife.firstChance;
+  return extraLifeLevels.includes(unlockedCount)
+    ? 0
+    : GAME_SETTINGS.extraLife.secondChance;
+}
 
 function spawnItem() {
   const levelSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+  const extraLifeChance = getExtraLifeSpawnChance();
+  const isExtraLife = extraLifeChance > 0 && Math.random() < extraLifeChance;
   items.push({
     x: 30 + Math.random() * (W - 90),
     y: -80,
-    beer: getNextBeerImage(),
+    beer: isExtraLife ? extraLifeBeer : getNextBeerImage(),
+    isExtraLife,
     speed: (GAME_SETTINGS.beerSpeedMinimum +
       Math.random() * GAME_SETTINGS.beerSpeedRandomRange +
       score * GAME_SETTINGS.beerSpeedPerPoint) * levelSpeedMultiplier,
@@ -456,15 +327,10 @@ function drawCrate() {
 
 function gameLoop(now) {
   if (!running) return;
-  if (gamePaused || !$("gameScreen").classList.contains("active") || $("stage").hidden) {
+  if (gamePaused || !gameScreenElement.classList.contains("active") || stageElement.hidden) {
     if (photoPauseUntil > lastTime) photoPauseUntil += now - lastTime;
     lastTime = now;
-    requestAnimationFrame(gameLoop);
-    return;
-  }
-  if (now < photoPauseUntil) {
-    lastTime = now;
-    requestAnimationFrame(gameLoop);
+    scheduleGameLoop();
     return;
   }
   const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -481,36 +347,48 @@ function gameLoop(now) {
   }
 
   const crateTop = H - crate.h - 10;
-  items = items.filter(item => {
-    if (!running) return false;
-    if (photoPauseUntil > now) return true;
+  const currentItems = items;
+  nextItems.length = 0;
+  for (let index = 0; index < currentItems.length; index++) {
+    const item = currentItems[index];
+    if (!running) continue;
+    if (photoPauseUntil > now) {
+      nextItems.push(item);
+      continue;
+    }
     item.y += item.speed * dt;
 
     const caught = item.y + 110 >= crateTop && item.y < crateTop + 40 &&
                    item.x + 50 > crate.x && item.x < crate.x + crate.w;
     if (caught) {
+      if (item.isExtraLife) collectExtraLife();
       addScore(GAME_SETTINGS.bottlePoints);
-      return false;
+      continue;
     }
     if (item.y >= crateTop + 40) {
       handleMissedBottle();
-      return false;
+      continue;
     }
-    return true;
-  });
+    nextItems.push(item);
+  }
+  items = nextItems;
+  nextItems = currentItems;
   if (!running) return;
 
   ctx.clearRect(0, 0, W, H);
-  items.forEach(drawFallingItem);
+  for (let index = 0; index < items.length; index++) {
+    drawFallingItem(items[index]);
+  }
   drawCrate();
 
-  requestAnimationFrame(gameLoop);
+  scheduleGameLoop();
 }
 
 
 function addScore(points) {
   score += points;
   $("score").textContent = `${score}`;
+  updateGameProgress();
 
   const target = unlockPoints[unlockedCount - 1];
   if (target !== undefined && score >= target) {
@@ -535,13 +413,13 @@ function normalizeKey(key) {
 }
 
 addEventListener("keydown", e => {
-  if (!gamePaused && e.code !== "Space" && $("gameScreen").classList.contains("active") && !$("stage").hidden &&
+  if (!gamePaused && e.code !== "Space" && gameScreenElement.classList.contains("active") && !stageElement.hidden &&
       performance.now() >= photoPauseUntil) keys[normalizeKey(e.key)] = true;
 });
 addEventListener("keyup", e => { keys[normalizeKey(e.key)] = false; });
 
 function moveCrateToPointer(e) {
-  if (!running || gamePaused || !$("gameScreen").classList.contains("active") ||
+  if (!running || gamePaused || !gameScreenElement.classList.contains("active") ||
       performance.now() < photoPauseUntil) return;
   const rect = canvas.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;

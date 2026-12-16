@@ -12,11 +12,22 @@
 
 <body class="is-loading">
 <div id="loadingScreen" role="status" aria-live="polite">
+  <div id="loadingSnowfall" class="snowfall" aria-hidden="true"></div>
   <div id="loadingPanel">
-    <img id="loadingBeer" src="assets/photos/misc/beerbig.png" alt="" draggable="false">
-    <h1 id="loadingTitle">Prinde Berea</h1>
-    <p id="loadingText">Se incarca...</p>
-    <div id="loadingProgress" aria-hidden="true"><span></span></div>
+    <h1 id="loadingTitle">
+      <span id="loadingTitleText">
+        <span id="loadingTitleLabel">Prinde Berea</span>
+        <svg id="loadingChristmasHat" viewBox="0 0 80 70" aria-hidden="true">
+          <path d="M8 49C17 25 37 8 61 10c-9 10-10 23 0 38Z" fill="#c62828"/>
+          <path d="M7 46c17-5 39-5 57 1l-4 12c-18-5-38-5-56 1Z" fill="#fff"/>
+          <circle cx="64" cy="10" r="8" fill="#fff"/>
+        </svg>
+      </span>
+    </h1>
+    <div id="loadingStatus">
+      <p id="loadingText">Se incarca...</p>
+      <div id="loadingProgress" aria-hidden="true"><span></span></div>
+    </div>
   </div>
 </div>
 <div id="viewportBeerBackground" aria-hidden="true" hidden>
@@ -30,12 +41,31 @@
   <img class="backgroundProp" src="assets/photos/misc/kiss.png" alt="" draggable="false" style="--x:69%;--y:98%;--size:14vmin;--tilt:16deg">
   <img class="backgroundProp" src="assets/photos/misc/durex.png" alt="" draggable="false" style="--x:43%;--y:-6%;--size:16vmin;--tilt:-15deg">
 </div>
+<div id="snowfall" class="snowfall" aria-hidden="true"></div>
 <div id="stage">
 
   <div id="chooseScreen" class="screen active">
     <div class="frame"></div>
-    <h1 id="chooseTitle">Prinde Berea</h1>
+    <h1 id="chooseTitle">
+      <span id="chooseTitleText">
+        <span id="chooseTitleLabel">Prinde Berea</span>
+        <svg id="christmasHat" viewBox="0 0 80 70" aria-hidden="true">
+          <path d="M8 49C17 25 37 8 61 10c-9 10-10 23 0 38Z" fill="#c62828"/>
+          <path d="M7 46c17-5 39-5 57 1l-4 12c-18-5-38-5-56 1Z" fill="#fff"/>
+          <circle cx="64" cy="10" r="8" fill="#fff"/>
+        </svg>
+      </span>
+    </h1>
     <p id="chooseSubtitle">Alege o fata</p>
+    <button id="choosePhotosVisibility" class="photoVisibilityToggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="eye-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+        <circle class="eye-open" cx="12" cy="12" r="3"/>
+        <g class="eye-closed">
+          <path d="M3 3l18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.2 4M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 3.9-1"/>
+        </g>
+      </svg>
+    </button>
     <div id="cards"></div>
     <div id="menuTagline" aria-hidden="true">Dezbraca-ne!</div>
     <button id="settingsBtn" type="button" hidden>Setari</button>
@@ -44,8 +74,22 @@
 
   <div id="gameScreen" class="screen">
     <canvas id="gameCanvas" width="1340" height="1012"></canvas>
+    <div id="gameSnowfall" class="snowfall" aria-hidden="true"></div>
+    <div id="gameProgressTrack" role="progressbar" aria-label="Game progress" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0" aria-valuetext="0%">
+      <div id="gameProgressFill"></div>
+      <div id="gameProgressMarkers" aria-hidden="true"></div>
+    </div>
     <div id="hud">
       <div id="mainPhotoWrap"></div>
+      <button id="gamePhotoVisibility" class="photoVisibilityToggle" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="eye-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+          <circle class="eye-open" cx="12" cy="12" r="3"/>
+          <g class="eye-closed">
+            <path d="M3 3l18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.2 4M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 3.9-1"/>
+          </g>
+        </svg>
+      </button>
     </div>
     <div id="pauseMenu" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
       <div id="pausePanel">
@@ -72,6 +116,7 @@
       <select id="languageSelect">
         <option value="ro">Romana</option>
         <option value="en">English</option>
+        <option value="hu">Magyar</option>
       </select>
     </div>
 
@@ -88,7 +133,7 @@
   <div id="changelogViewer" class="screen" role="region" aria-labelledby="changelogTitle" hidden>
     <div id="changelogPanel">
       <h1 id="changelogTitle">Istoric modificari</h1>
-      <pre id="changelogText"></pre>
+      <div id="changelogText" aria-live="polite"></div>
       <button id="changelogClose" type="button">Inchide</button>
     </div>
   </div>
@@ -98,6 +143,15 @@
     <h1 id="completionTitle">Felicitari!</h1>
     <div id="completionMessage">Ai deblocat toate pozele!</div>
     <div id="completionPhotos"></div>
+    <button id="completionPhotosVisibility" class="photoVisibilityToggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="eye-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+        <circle class="eye-open" cx="12" cy="12" r="3"/>
+        <g class="eye-closed">
+          <path d="M3 3l18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.2 4M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 3.9-1"/>
+        </g>
+      </svg>
+    </button>
     <button id="completionBackBtn">Inapoi la meniu</button>
   </div>
 
@@ -114,6 +168,15 @@
       </div>
     </div>
     <div id="gameOverPhotoPanel">
+      <button id="gameOverPhotoVisibility" class="photoVisibilityToggle" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="eye-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+          <circle class="eye-open" cx="12" cy="12" r="3"/>
+          <g class="eye-closed">
+            <path d="M3 3l18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.2 4M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 3.9-1"/>
+          </g>
+        </svg>
+      </button>
       <div id="gameOverPhotoWrap"></div>
     </div>
   </div>
@@ -147,6 +210,13 @@
   </svg>
 </button>
 
+<button id="exitToMainMenu" type="button" aria-label="Inapoi la meniu" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 10.5 12 4l8 6.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5Zm6 11.5v-5.5a2 2 0 0 1 4 0V22Z"/>
+    <path d="m3.3 10.2 8.7-7.2 8.7 7.2M17.4 7.1V4.4h2.2v4.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
 <div id="photoViewer" role="dialog" aria-modal="true" aria-label="Poza pe tot ecranul" hidden>
   <img id="photoViewerImage" alt="">
   <button id="photoViewerClose" type="button" aria-label="Inchide poza">Inchide</button>
@@ -154,6 +224,7 @@
 
 
 <script src="js/changelog.js"></script>
+<script src="js/config.js"></script>
 <script src="js/game.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/cards-scroll.js"></script>

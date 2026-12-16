@@ -12,6 +12,11 @@
   font-size: 110px;
 }
 
+#chooseTitleText {
+  position: relative;
+  display: inline-block;
+}
+
 #chooseSubtitle {
   position: absolute;
   top: 230px;
@@ -40,6 +45,23 @@
 
 #chooseSubtitle::after {
   transform: rotate(180deg);
+}
+
+#choosePhotosVisibility {
+  top: 944px;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  transform: translateX(-50%);
+}
+
+#choosePhotosVisibility:hover {
+  transform: translate(-50%, -3px) scale(1.15);
+}
+
+#choosePhotosVisibility:active {
+  transform: translateX(-50%) scale(.92);
 }
 
 #cards {
@@ -121,7 +143,21 @@
   object-fit: cover;
   border-radius: 12px;
   display: block;
+  transition: filter .35s ease;
+}
+
+#cards .card img {
+  background: transparent;
+}
+
+#cards .card .ph {
   background: var(--surface-muted);
+}
+
+#cards.photos-blurred .card > img,
+#cards.photos-blurred .card > .ph {
+  filter: blur(28px);
+  pointer-events: none;
 }
 
 #cardDots,
@@ -498,7 +534,7 @@
 
 #completionPhotos {
   position: absolute;
-  top: 280px;
+  top: 300px;
   bottom: 125px;
   left: 70px;
   right: 70px;
@@ -516,6 +552,26 @@
 
 #completionPhotos::-webkit-scrollbar {
   display: none;
+}
+
+#completionPhotos.photos-blurred .completionPhoto > img,
+#completionPhotos.photos-blurred .completionPhoto > .ph {
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+#completionPhotosVisibility {
+  top: 246px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#completionPhotosVisibility:hover {
+  transform: translate(-50%, -3px) scale(1.15);
+}
+
+#completionPhotosVisibility:active {
+  transform: translateX(-50%) scale(.92);
 }
 
 .completionPhoto {
@@ -550,6 +606,7 @@
   border-radius: 12px;
   cursor: zoom-in;
   display: block;
+  transition: filter .35s ease;
 }
 
 #completionBackBtn {
@@ -562,6 +619,18 @@
   transition: background .2s ease, transform .2s ease;
 }
 
+@media (max-width: 1200px) {
+  #changelogViewer {
+    inset: 5vh 5vw;
+  }
+}
+
+@media (max-width: 600px) {
+  #changelogViewer {
+    inset: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .settingsPanel:not([hidden]),
   .settingsTab.active {
@@ -570,6 +639,11 @@
 
   .card,
   .completionPhoto,
+  .card img,
+  .card .ph,
+  .completionPhoto img,
+  .completionPhoto .ph,
+  #mainPhoto,
   #musicTrackSelect,
   #languageSelect,
   #musicVolume,

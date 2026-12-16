@@ -1,4 +1,13 @@
 ﻿fitStage();
+const MINIMUM_LOADING_DURATION = 2000;
+const LOADING_FADE_DURATION = 600;
+const today = new Date();
+const forceChristmasMode = false;
+const christmasMode = forceChristmasMode ||
+  (today.getMonth() === 11 && today.getDate() >= 21) ||
+  (today.getMonth() === 0 && today.getDate() <= 1);
+document.body.classList.toggle("christmas-mode", christmasMode);
+
 async function randomizeBackgroundProps() {
   const slots = [[14, 8], [48, -7], [85, 8], [97, 43], [91, 85],
     [69, 98], [29, 98], [5, 79], [3, 39]];
@@ -59,43 +68,14 @@ addEventListener("resize", separateBackgroundProps);
 
 async function startApplication() {
   const startedAt = performance.now();
-  const loadingBeerImages = [
-    "assets/photos/misc/beer.png",
-    "assets/photos/misc/beer2.png",
-    "assets/photos/misc/beer3.png",
-    "assets/photos/misc/beer4.png",
-    "assets/photos/misc/beerbig.png",
-  ];
-  const previousBeerKey = "catch-the-beer:last-loading-beer";
-  let previousBeerIndex = -1;
-  try {
-    const savedIndex = localStorage.getItem(previousBeerKey);
-    if (savedIndex !== null && Number.isInteger(Number(savedIndex)) &&
-        Number(savedIndex) >= 0 && Number(savedIndex) < loadingBeerImages.length) {
-      previousBeerIndex = Number(savedIndex);
-    }
-  } catch (error) {
-    console.warn("Could not restore the previous loading beer:", error);
-  }
-  const availableBeerIndices = loadingBeerImages
-    .map((_, index) => index)
-    .filter(index => index !== previousBeerIndex);
-  const loadingBeerIndex = availableBeerIndices[
-    Math.floor(Math.random() * availableBeerIndices.length)
-  ];
-  const loadingBeer = $("loadingBeer");
-  loadingBeer.src = loadingBeerImages[loadingBeerIndex];
-  try {
-    localStorage.setItem(previousBeerKey, String(loadingBeerIndex));
-  } catch (error) {
-    console.warn("Could not save the loading beer selection:", error);
-  }
-
   await Promise.all([
     randomizeBackgroundProps(),
     initializeSettings(),
   ]);
-  const remaining = Math.max(0, 3500 - (performance.now() - startedAt));
+  const remaining = Math.max(
+    0,
+    MINIMUM_LOADING_DURATION - LOADING_FADE_DURATION - (performance.now() - startedAt)
+  );
   await new Promise(resolve => setTimeout(resolve, remaining));
   document.body.classList.remove("is-loading");
   const loadingScreen = $("loadingScreen");
@@ -103,7 +83,7 @@ async function startApplication() {
   setTimeout(() => {
     loadingScreen.hidden = true;
     startMusic();
-  }, 600);
+  }, LOADING_FADE_DURATION);
 }
 
 startApplication();

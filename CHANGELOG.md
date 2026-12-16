@@ -1,3 +1,6 @@
+Changelog 1.0.8
+
+
 Changelog 1.0.7
 
 == The translation from English to Romanian in the changelog now is faster.  

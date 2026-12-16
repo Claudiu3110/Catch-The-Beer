@@ -7,6 +7,7 @@
   --font-ui: "Inter", Arial, Helvetica, sans-serif;
   --page-background: #128333;
   --stage-background: #128333;
+  --menu-gradient: radial-gradient(ellipse at 50% 35%, #21a142 0%, #128333 65%, #0d702c 100%);
   --panel-background: #fff;
   --surface-background: #fff;
   --surface-muted: #f1f1f1;
@@ -23,6 +24,8 @@
   --button-background: #fff;
   --button-hover: #f1f1f1;
   --button-text: #256f2e;
+  --focus-accent: #a1d7a8;
+  --loading-track: rgba(0, 65, 20, .35);
   --frame-highlight: var(--panel-background);
   --frame-middle: var(--stage-background);
   --canvas-highlight: #e8f2e9;
@@ -30,6 +33,25 @@
   --canvas-base: #b8d9bb;
   --input-border: #ddd;
   --playfield-pattern: rgba(46, 139, 58, .055);
+  --menu-icon-color: #fff;
+  --menu-icon-hover-color: var(--decorative-accent);
+}
+
+body.christmas-mode {
+  --page-background: #8f151d;
+  --stage-background: #8f151d;
+  --menu-gradient: radial-gradient(ellipse at 50% 35%, #c83d45 0%, #8f151d 65%, #650d14 100%);
+  --accent-color: #c62828;
+  --accent-hover: #9f1d25;
+  --button-text: #c62828;
+  --focus-accent: #ef9a9a;
+  --loading-track: rgba(75, 0, 0, .35);
+  --menu-icon-color: #c62828;
+  --menu-icon-hover-color: #c62828;
+}
+
+body:not(.christmas-mode) .snowfall {
+  display: none;
 }
 
 html, body {
@@ -49,7 +71,7 @@ html, body {
   place-items: center;
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .16), transparent 22rem),
-    radial-gradient(ellipse at 50% 35%, #21a142 0%, #128333 65%, #0d702c 100%);
+    var(--menu-gradient);
   transition: opacity .55s ease, visibility .55s ease;
 }
 
@@ -68,44 +90,74 @@ body.is-loading #settingsLink {
 }
 
 #loadingPanel {
-  width: min(520px, calc(100vw - 48px));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-#loadingBeer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   width: auto;
-  height: 168px;
-  max-width: 220px;
-  object-fit: contain;
-  filter: drop-shadow(0 16px 18px rgba(0, 18, 6, .38));
-  transform-origin: center;
-  animation: loading-tilt 2.4s ease-in-out infinite;
 }
 
 #loadingTitle {
-  margin-top: 18px;
-  font-size: clamp(54px, 7vh, 88px);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  font-size: clamp(40px, min(14vh, 16vw), 160px);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+#loadingTitleText {
+  position: relative;
+  display: inline-block;
+  text-align: center;
+}
+
+#loadingStatus {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(24px, 6vh, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  transform: translateX(-50%);
+}
+
+#christmasHat,
+#loadingChristmasHat {
+  display: none;
+  position: absolute;
+  top: -.150em;
+  right: -1.00em;
+  width: 1.20em;
+  height: 1.00em;
+  overflow: visible;
+  transform: rotate(45deg);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35));
+  pointer-events: none;
+}
+
+body.christmas-mode #christmasHat,
+body.christmas-mode #loadingChristmasHat {
+  display: block;
 }
 
 #loadingText {
-  margin: 12px 0 22px;
+  margin: 0;
   color: #fff;
   font-family: var(--font-ui);
-  font-size: 18px;
+  font-size: 22px;
   letter-spacing: .08em;
   text-shadow: 0 2px 10px rgba(0, 0, 0, .35);
 }
 
 #loadingProgress {
-  width: 280px;
+  width: min(280px, 70vw);
   height: 8px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .55);
   border-radius: 999px;
-  background: rgba(0, 65, 20, .35);
+  background: var(--loading-track);
   box-shadow: 0 4px 14px rgba(0, 18, 6, .22);
 }
 
@@ -119,18 +171,12 @@ body.is-loading #settingsLink {
   animation: loading-slide 1.25s ease-in-out infinite;
 }
 
-@keyframes loading-tilt {
-  0%, 100% { transform: rotate(0); }
-  50% { transform: rotate(7deg); }
-}
-
 @keyframes loading-slide {
   0% { transform: translateX(-110%); }
   100% { transform: translateX(340%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #loadingBeer,
   #loadingProgress span {
     animation: none;
   }
@@ -144,10 +190,20 @@ body.is-loading #settingsLink {
   }
 }
 
+@media (max-width: 480px) {
+  #christmasHat,
+  #loadingChristmasHat {
+    top: -.4em;
+    right: -.1em;
+    width: .7em;
+    height: .62em;
+  }
+}
+
 #viewportBeerBackground {
   position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 35%, #21a142 0%, #128333 65%, #0d702c 100%);
+  background: var(--menu-gradient);
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
@@ -169,6 +225,73 @@ body.is-loading #settingsLink {
   display: none;
 }
 
+#snowfall,
+#loadingSnowfall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#snowfall {
+  z-index: 0;
+}
+
+#loadingSnowfall {
+  position: absolute;
+  z-index: 1;
+}
+
+#gameSnowfall {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 1360px;
+  height: 1032px;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowfall::before,
+.snowfall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.snowfall::before {
+  inset: -240px 0;
+  opacity: .8;
+  background-image:
+    radial-gradient(3px 3px at 24px 36px, #fff 98%, transparent),
+    radial-gradient(2px 2px at 88px 117px, #fff 98%, transparent),
+    radial-gradient(3px 3px at 156px 72px, #fff 98%, transparent),
+    radial-gradient(2px 2px at 207px 183px, #fff 98%, transparent);
+  background-size: 240px 240px;
+  animation: snowfall 12s linear infinite;
+}
+
+.snowfall::after {
+  inset: -280px 0;
+  opacity: .5;
+  background-image:
+    radial-gradient(2px 2px at 40px 50px, #fff 98%, transparent),
+    radial-gradient(3px 3px at 131px 153px, #fff 98%, transparent),
+    radial-gradient(2px 2px at 216px 34px, #fff 98%, transparent);
+  background-size: 280px 280px;
+  animation: snowfall-slow 20s linear infinite;
+}
+
+@keyframes snowfall {
+  to { transform: translateY(240px); }
+}
+
+@keyframes snowfall-slow {
+  to { transform: translateY(280px); }
+}
+
 #stage {
   position: absolute;
   left: 50%;
@@ -185,6 +308,7 @@ body.is-loading #settingsLink {
 .screen {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: none;
 }
 
@@ -202,6 +326,49 @@ body.is-loading #settingsLink {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+#gameScreen.active {
+  animation: game-fade-in .3s ease-out both;
+}
+
+@keyframes game-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#gameScreen.leaving-to-menu {
+  z-index: 2;
+  pointer-events: none;
+  animation: game-to-menu .24s ease-in both;
+}
+
+@keyframes game-to-menu {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+#chooseScreen.active.fading-from-game {
+  animation: menu-fade-in .2s ease-out both;
+}
+
+#chooseScreen.active.leaving-to-game {
+  pointer-events: none;
+  animation: menu-to-game .24s ease-in both;
+}
+
+@keyframes menu-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menu-to-game {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .frame {
@@ -250,7 +417,7 @@ button:active {
 #pauseActions button:focus-visible,
 #photoViewerClose:focus-visible,
 #changelogClose:focus-visible {
-  box-shadow: inset 0 0 0 2px #a1d7a8;
+  box-shadow: inset 0 0 0 2px var(--focus-accent);
 }
 
 button:hover,
@@ -270,7 +437,7 @@ button:active {
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: #fff;
+  color: var(--menu-icon-color);
   border: 0;
   border-radius: 0;
 }
@@ -287,7 +454,7 @@ button:active {
 #githubLink svg {
   width: 100%;
   height: 100%;
-  fill: #fff;
+  fill: currentColor;
 }
 
 #changelogLink {
@@ -302,14 +469,15 @@ button:active {
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: #fff;
+  color: var(--menu-icon-color);
   border: 0;
   border-radius: 0;
 }
 
 #githubLink[hidden],
 #settingsLink[hidden],
-#changelogLink[hidden] {
+#changelogLink[hidden],
+#exitToMainMenu[hidden] {
   display: none;
 }
 
@@ -325,7 +493,7 @@ button:active {
 #changelogLink svg {
   width: 100%;
   height: 100%;
-  fill: #fff;
+  fill: currentColor;
 }
 
 #settingsLink {
@@ -340,9 +508,13 @@ button:active {
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: #fff;
+  color: var(--menu-icon-color);
   border: 0;
   border-radius: 0;
+}
+
+#settingsLink.inGame {
+  left: 40px;
 }
 
 #settingsLink:hover {
@@ -357,27 +529,63 @@ button:active {
 #settingsLink svg {
   width: 100%;
   height: 100%;
-  fill: #fff;
+  fill: currentColor;
+}
+
+#exitToMainMenu {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  bottom: 0;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--menu-icon-color);
+  border: 0;
+  border-radius: 0;
+}
+
+#exitToMainMenu:hover {
+  background: transparent;
+  color: var(--menu-icon-hover-color);
+  transform: translateY(-3px) scale(1.15);
+}
+
+#exitToMainMenu:active {
+  transform: translateY(0) scale(.92);
+}
+
+#exitToMainMenu svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
 }
 
 #githubLink,
 #changelogLink,
-#settingsLink {
+#settingsLink,
+#exitToMainMenu {
   transition: transform .2s ease;
 }
 
 #githubLink svg,
 #changelogLink svg,
-#settingsLink svg {
+#settingsLink svg,
+#exitToMainMenu svg {
   transition: transform .35s ease, opacity .2s ease;
   opacity: .9;
 }
 
 #githubLink:hover svg,
 #changelogLink:hover svg,
-#settingsLink:hover svg {
+#settingsLink:hover svg,
+#exitToMainMenu:hover svg {
   opacity: 1;
-  fill: var(--decorative-accent);
+  fill: var(--menu-icon-hover-color);
   filter: drop-shadow(0 0 6px rgba(255, 255, 255, .3));
 }
 
@@ -399,6 +607,27 @@ button:active {
   #changelogViewer.active {
     animation: none;
   }
+
+  #gameScreen.leaving-to-menu {
+    animation-duration: .01ms;
+  }
+
+  #gameScreen.active {
+    animation-duration: .01ms;
+  }
+
+  #chooseScreen.active.fading-from-game {
+    animation-duration: .01ms;
+  }
+
+  #chooseScreen.active.leaving-to-game {
+    animation-duration: .01ms;
+  }
+
+  .snowfall::before,
+  .snowfall::after {
+    animation: none;
+  }
 }
 
 #changelogPanel {
@@ -406,33 +635,101 @@ button:active {
   flex-direction: column;
   height: 100%;
   box-sizing: border-box;
-  padding: 40px 48px;
+  padding: 28px clamp(20px, 4vw, 56px);
   color: var(--main-text);
 }
 
 #changelogTitle {
-  margin: 0 0 32px;
+  margin: 0 0 16px;
   color: var(--accent-color);
-  font-size: 80px;
+  font-size: 44px;
   text-align: center;
 }
 
 #changelogText {
   flex: 1;
   min-height: 0;
-  margin: 0 0 20px;
-  padding: 16px;
+  width: 100%;
+  max-width: 1080px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-self: center;
+  margin: 0 0 14px;
+  padding: 0 8px 10px;
   overflow: auto;
   box-sizing: border-box;
-  background: transparent;
   color: var(--main-text);
-  font-family: Consolas, "Courier New", monospace;
-  font-size: 22px;
+  font-family: var(--font-ui);
+  font-size: 16px;
   line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+#changelogText > p {
+  margin: 0;
+  color: var(--secondary-text);
+}
+
+.changelog-version {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.changelog-version-title {
+  margin: 0 0 10px;
+  color: var(--main-text);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.changelog-category-group {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding-top: 10px;
+}
+
+.changelog-category-group + .changelog-category-group {
+  margin-top: 8px;
+}
+
+.changelog-category {
+  justify-self: start;
+  margin: 2px 0 0;
+  color: var(--secondary-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.changelog-entry-list {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changelog-entry-list li {
+  position: relative;
+  padding-left: 12px;
+}
+
+.changelog-entry-list li::before {
+  position: absolute;
+  top: .72em;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--secondary-text);
+  content: "";
 }
 
 #changelogText::-webkit-scrollbar {
@@ -441,7 +738,37 @@ button:active {
 
 #changelogClose {
   align-self: center;
-  font-size: 30px;
+  padding: 8px 20px;
+  font-size: 18px;
+}
+
+@media (max-width: 900px) {
+  #changelogPanel {
+    padding: 20px 16px;
+  }
+
+  #changelogTitle {
+    margin-bottom: 10px;
+    font-size: 34px;
+  }
+
+  #changelogText {
+    padding: 0 2px 8px;
+    font-size: 15px;
+  }
+
+  .changelog-version {
+    padding: 14px 0;
+  }
+
+  .changelog-version-title {
+    font-size: 19px;
+  }
+
+  .changelog-category-group {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
 }
 
 #photoViewer {
