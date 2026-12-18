@@ -224,4 +224,4 @@ document.addEventListener("visibilitychange", () => {
 for (const event of ["click", "change", "wheel", "touchend", "keydown"]) {
   document.addEventListener(event, () => setTimeout(saveSessionState, 0));
 }
-setInterval(saveSessionState, 1000);
+setInterval(saveSessionState, 5000);

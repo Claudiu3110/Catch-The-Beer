@@ -94,6 +94,22 @@
   cursor: pointer;
   border: 0;
   box-shadow: var(--photo-shadow);
+  position: relative;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow: var(--photo-hover-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+.card:hover::after {
+  opacity: 1;
 }
 
 .card,
@@ -103,7 +119,6 @@
   outline-offset: -1px;
   transition:
     transform .2s,
-    box-shadow .2s,
     outline-color .2s,
     opacity .6s ease var(--d, 0s),
     scale .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s);
@@ -134,7 +149,6 @@
 .card:hover {
   transform: translateY(-4px);
   outline-color: var(--decorative-accent);
-  box-shadow: var(--photo-hover-shadow);
 }
 
 .card img, .card .ph {
@@ -143,7 +157,6 @@
   object-fit: cover;
   border-radius: 12px;
   display: block;
-  transition: filter .35s ease;
 }
 
 #cards .card img {
@@ -594,7 +607,6 @@
 .completionPhoto:hover {
   transform: translateY(-4px);
   outline-color: var(--decorative-accent);
-  box-shadow: var(--photo-hover-shadow);
 }
 
 .completionPhoto img, .completionPhoto .ph {
@@ -606,7 +618,6 @@
   border-radius: 12px;
   cursor: zoom-in;
   display: block;
-  transition: filter .35s ease;
 }
 
 #completionBackBtn {

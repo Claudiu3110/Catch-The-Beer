@@ -1,4 +1,10 @@
 window.CHANGELOG_TEXT = `
+Changelog 1.1.0
+
+Fixes / Adjustments
+
+== Fixed lag when hovering over and scrolling through the photos.
+
 Changelog 1.0.9
 
 Fixes / Adjustments
@@ -131,6 +137,18 @@ Adjustments
 `;
 
 window.CHANGELOG_TEXT_RO = `
+Jurnal de modificări 1.1.0
+
+Corectări / Ajustări
+
+== Am eliminat lag-ul la trecerea cursorului peste fotografii și la derularea lor.
+
+Jurnal de modificări 1.0.9
+
+Corectări / Ajustări
+
+== Fotografiile se încarcă mai rapid.
+== Codul a fost optimizat pentru performanțe și mai bune.
 
 Jurnal de modificări 1.0.8
 
@@ -251,6 +269,19 @@ Ajustări
 `;
 
 window.CHANGELOG_TEXT_HU = `
+Jurnal de modificări 1.1.0
+
+Corectări / Ajustări
+
+== Am eliminat lag-ul la trecerea cursorului peste fotografii și la derularea lor.
+
+Változásnapló 1.0.9
+
+Javítások / Módosítások
+
+== A fotók gyorsabban töltődnek be.
+== A kód optimalizálva lett a még jobb teljesítményért.
+
 Változásnapló 1.0.8
 
 Javítások / Módosítások

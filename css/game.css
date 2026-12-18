@@ -163,7 +163,6 @@
 
 #hud.photo-blurred #mainPhotoWrap {
   filter: blur(28px);
-  transition: filter .35s ease;
 }
 
 .photoVisibilityToggle {
@@ -436,10 +435,6 @@
   object-fit: cover;
   border-radius: 12px;
   cursor: zoom-in;
-}
-
-#gameOverPhotoWrap {
-  transition: filter .35s ease;
 }
 
 #gameOverPhotoPanel.photo-blurred #gameOverPhotoWrap {

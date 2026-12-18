@@ -205,6 +205,7 @@ body.christmas-mode #loadingChristmasHat {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  will-change: transform;
 }
 
 #viewportBeerBackground .backgroundProp {
@@ -214,8 +215,7 @@ body.christmas-mode #loadingChristmasHat {
   width: clamp(32px, var(--size), 300px);
   height: auto;
   transform: translate(-50%, -50%) rotate(var(--tilt));
-  filter: drop-shadow(4px 8px 3px rgba(0, 18, 6, .65))
-    drop-shadow(12px 24px 14px rgba(0, 18, 6, .45));
+  filter: drop-shadow(6px 12px 6px rgba(0, 18, 6, .5));
   user-select: none;
 }
 
