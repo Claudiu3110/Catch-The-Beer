@@ -3,7 +3,7 @@
 <p align="center">
   Catch falling beer bottles, earn points, and unlock photos of hot girls as you play.
   <br>
-  <a href="https://game.catchthebeer.workers.dev/">Play online</a>
+  <a href="https://catchthebeer.xyz/">Play online</a>
 </p>
 
 <p align="center">
