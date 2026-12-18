@@ -53,10 +53,11 @@ Keep the extracted folders together. The game loads its images, music, and scrip
 
 ## Screenshots
 
-![Main menu](https://github.com/user-attachments/assets/7c347ed5-99bd-40a1-800d-a53d6cfcc2e3)
-![Gameplay](https://github.com/user-attachments/assets/e3a0e138-572c-433c-92dd-ec56390c6b00)
-![Game screen](https://github.com/user-attachments/assets/bb4eff1e-0320-4306-a7ae-006a62b5fe19)
-![End screen](https://github.com/user-attachments/assets/6fd7769c-80fd-4537-939b-63d506631e53)
+![Loading](https://github.com/user-attachments/assets/513029f9-b467-4312-ab72-5c1ebf012606)
+![Main Menu](https://github.com/user-attachments/assets/39d91c4c-8dc0-460e-aa20-4af177d772b3)
+![Game screen](https://github.com/user-attachments/assets/5d6c9c6d-182e-484f-a669-949698382715)
+![Game over](https://github.com/user-attachments/assets/e1906755-d486-424d-ac99-c4e93322d978)
+![End screen](https://github.com/user-attachments/assets/f4cd3c5d-6ecb-43c0-ad20-f6f8943bc4c8)
 
 
 ## Issues and contributions
