@@ -1,4 +1,4 @@
-Changelog 1.0.9
+Changelog 1.0.9 
 
 Fixes / Adjustments
 
