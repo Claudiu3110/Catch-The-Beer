@@ -1,3 +1,9 @@
+Changelog 1.1.0
+
+Fixes / Adjustments  
+
+== Fixed lag when hovering over and scrolling through the photos.  
+
 Changelog 1.0.9 
 
 Fixes / Adjustments
