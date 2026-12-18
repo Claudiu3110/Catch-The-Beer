@@ -1,69 +1,129 @@
+Changelog 1.0.9
+
+Fixes / Adjustments
+
+== Photos load faster.  
+== Optimised the code for even better performance.  
+ 
+
 Changelog 1.0.8
 
+Fixes / Adjustments
+
+== A spelling error in one of the songs.  
+== Smoother gameplay, with the settings moved to config.js for easier management.  
+== A redesigned loading screen.  
+== Loading time reduced from 3.5 seconds to 2 seconds.  
+== The number of points needed to unlock the next photo has been adjusted.  
+== A redesigned changelog menu.  
+
+Added
+
+== An option to hide photos during gameplay using the eye icon or F2. It also works on the end screen.  
+== A Christmas theme, available from December 21 to January 1.  
+== Home and Settings buttons during gameplay.  
+== An animation when entering or leaving the game screen.  
+== Hungarian language support.  
+== Golden bottles, with a 0.32% chance for the first to appear and 0.0032% for the second. You can collect up to two per game.  
+== A progress bar at the bottom of the game screen.  
+== Photo zoom in the Game Over menu.  
 
 Changelog 1.0.7
 
-== The translation from English to Romanian in the changelog now is faster.  
-== Added a icon to the site tab.  
-== Added the ability to zoom in onto the photos, using the mouse wheel pointing to where you want to zoom in.  
-== Resized some photos.  
+Adjustments
+
+== Faster translation of the changelog from English to Romanian.  
+== Several photos were resized.  
+
+Added
+
+== A new icon for the browser tab.  
+== Photo zoom controlled by the mouse wheel, with the cursor as the zoom point.  
 
 Changelog 1.0.6
 
-== Added a loading screen.  
-== Changed the default music volume to 5%.  
-== Changed the spawn rate to keep the same number of beers falling at higher levels as it previously kept spawning fewer bottles.  
-== Added 6 new girls.  
+Adjustments
 
-Changelog 1.0.5  
+== The bottle spawn rate now stays consistent at higher levels, preventing the number of falling bottles from decreasing.  
+== Default music volume now set to 5%.  
 
-== Updated the menus with a new title, matching animations, and improved shadows.  
-== Added a background with randomly placed beers and other props.  
-== Improved the layout and appearance of the interface.  
-== Synced photo animations and scrolling speed between game menus.  
-== Removed the main menu button and made the photo fill the whole tab.  
-== Added a pause menu. Press Space to pause, then resume with a two-second countdown or return to the main menu.  
-== Moved the position of the score and lives.  
-== Added automatic saving so refreshing or reopening the site restores your last screen and game progress.  
-== Changed the required points to unlock the next photo.  
+Added
 
+== A loading screen.  
+== Six new girls.  
 
+Changelog 1.0.5
+
+Adjustments
+
+== New menu title, matching animations, and improved shadows.  
+== Improved interface layout and appearance.  
+== Photo animations and scrolling speed synchronized across game menus.  
+== The score and lives were moved to new positions.  
+== Unlock threshold for the next photo adjusted.  
+
+Added / Removed
+
+== A background with randomly placed beer bottles and other props.  
+== A pause menu. Press Space to pause; resume after a two-second countdown or return to the main menu.  
+
+== The main menu button was removed, allowing the photo to fill the entire tab.  
 
 Changelog 1.0.4
 
-== Added a changelog button in the bottom-left corner, next to the GitHub button.  
-== Replaced the settings tab with a settings button next to the GitHub and changelog buttons.  
-== Added new animations.  
-== Fixed the photo animation in the main menu so the top of the image is no longer cut off when you hover over it.  
-== Changed the music so a random game track plays each time you enter the game instead of the same track playing every time.  
-== Improved photo loading. The main and end menus now load only the three visible photos. Other photos load as you scroll or play, reducing loading times.  
-== Added 2 new songs.  
-== Split style.css into three smaller files— (screen, main, and game) —to make the code easier to manage.  
-== Updated the main and end menus to show three girls at a time instead of a long scrolling list. Use the mouse wheel or click the dots below the photos to switch between groups. Added a new pop-in animation.  
-== Updated the interface with new fonts, larger titles and buttons, and photos without white frames. Removed the “Undress us!” text.  
-== Organised the project folders to make files easier to find and manage.  
-== Replaced the separate beer images in the background with a single background image.  
-== Added new background decorations with soft shadows and a slight blur.  
-== Made the photos on the right side of the game larger.  
-== Added a secret keyboard shortcut to open the finish menu during gameplay.  
-== Updated the changelog to show the game background,remove the gray overlay and added animation to it.  
+Fixes / Adjustments
 
-Changelog 1.0.3      
+== The main-menu photo animation no longer cuts off the top of the image when hovered.  
+== A random game track now plays each time you enter the game.  
+== Faster photo loading: only the three visible photos load at first. The others load as you scroll or play.  
+== The style.css file was split into three smaller files—screen, main, and game—to make the code easier to manage.    
+== The main and end menus now show three girls at a time instead of one long list. Use the mouse wheel or dots to switch groups; the photos also have a pop-in animation.  
+== An updated interface with new fonts, larger titles and buttons, and photos without white frames.  
+== Project folders reorganized to make files easier to find.  
+== A single background image now replaces the separate beer images.    
+== The photos on the right side of the game were enlarged.  
+== The changelog now uses the game background without the gray overlay and includes a new animation.  
 
-== Added 3 new girls.  
-== Moved the game to a new domain.  
+Added / Removed
 
-Changelog 1.0.2       
+== A changelog button in the bottom-left corner, next to the GitHub button.  
+== The settings tab was replaced by a button next to the GitHub and changelog buttons.  
+== New animations.  
+== Two new songs.  
+== Background decorations with soft shadows and a slight blur.  
+== A secret keyboard shortcut to open the finish menu during gameplay.  
 
-== Organised the game into separate CSS and JavaScript folders to make the code easier to manage.  
-== Added 2 new beers.  
-== Added 6 new songs.  
-== Added 1 new girl.  
-== Removed the option to turn the lives system on or off, as it was only used for testing.  
-== Updated the music menu to show all songs in one list without group headings.  
-== Added an option in the settings to switch between Romanian and English.   
-== Fixed a bug that caused the catcher to behave incorrectly when Caps Lock was on or when Shift or Ctrl was held down.  
+== The “Undress us!” text was removed.  
 
-Changelog 1.0.1       
+Changelog 1.0.3
 
-== Adjusted the size of a photo.  
+Added
+
+== Three new girls.  
+
+Adjustments
+
+== The game moved to a new domain.  
+
+Changelog 1.0.2
+
+Fixes / Adjustments
+
+== Catcher controls now work correctly when Caps Lock is on or Shift or Ctrl is held down.  
+== CSS and JavaScript files were organized into separate folders.  
+== The music menu now displays all songs in a single list, without group headings.  
+
+Added / Removed
+
+== Two new beer types.  
+== Six new songs.  
+== One new girl.  
+== An option in Settings to switch between Romanian and English.  
+
+== The option to turn the lives system on or off was removed; it had only been used for testing.  
+
+Changelog 1.0.1
+
+Adjustments
+
+== Photo dimensions adjusted.  
