@@ -64,7 +64,15 @@ function separateBackgroundProps() {
   }
 }
 
-addEventListener("resize", separateBackgroundProps);
+let backgroundResizeFrame = 0;
+function scheduleBackgroundSeparation() {
+  if (backgroundResizeFrame) return;
+  backgroundResizeFrame = requestAnimationFrame(() => {
+    backgroundResizeFrame = 0;
+    separateBackgroundProps();
+  });
+}
+addEventListener("resize", scheduleBackgroundSeparation);
 
 async function startApplication() {
   const startedAt = performance.now();

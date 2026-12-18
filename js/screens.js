@@ -263,7 +263,7 @@ function openSettings() {
   settingsReturnScreen = activeScreen?.id || "chooseScreen";
   settingsWillResumeGame = settingsReturnScreen === "gameScreen" && !gamePaused;
   if (settingsWillResumeGame) showPauseMenu();
-  Object.keys(keys).forEach(key => { keys[key] = false; });
+  clearGameKeys();
   updateSettingsBackButton();
   showScreen("settingsScreen");
 }
@@ -306,8 +306,17 @@ function fitStage() {
   $("gameControls").style.top = `${fullscreen ? (innerHeight - 1080 * scale) / 2 + 36 * scale : 24}px`;
   updateCanvasResolution();
 }
-addEventListener("resize", fitStage);
-document.addEventListener("fullscreenchange", fitStage);
+
+let stageResizeFrame = 0;
+function scheduleStageFit() {
+  if (stageResizeFrame) return;
+  stageResizeFrame = requestAnimationFrame(() => {
+    stageResizeFrame = 0;
+    fitStage();
+  });
+}
+addEventListener("resize", scheduleStageFit);
+document.addEventListener("fullscreenchange", scheduleStageFit);
 
 function buildChooseScreen() {
   $("cards").innerHTML = "";
@@ -392,7 +401,7 @@ function showPauseMenu() {
   gamePaused = true;
   stopGameLoop();
   $("pausePanel").classList.remove("counting-down");
-  Object.keys(keys).forEach(key => { keys[key] = false; });
+  clearGameKeys();
   $("pauseMenu").hidden = false;
   $("pauseActions").hidden = false;
   $("resumeCountdown").hidden = true;
@@ -528,7 +537,7 @@ function startMusic() {
   if (track.src) {
     const audio = new Audio();
     fileMusicAudio = audio;
-    audio.preload = "auto";
+    audio.preload = "metadata";
     audio.loop = false;
     audio.volume = musicVolume;
     audio.src = track.src;
@@ -618,7 +627,7 @@ addEventListener("keydown", event => {
   if (completionShortcutPosition === completionShortcutSequence.length) {
     completionShortcutPosition = 0;
     unlockedCount = currentGirl.photos.length;
-    Object.keys(keys).forEach(key => { keys[key] = false; });
+    clearGameKeys();
     showCompletionScreen();
   }
 });
@@ -662,6 +671,36 @@ let changelogRequest = 0;
 let changelogReturnScreen = "chooseScreen";
 let photoZoom = 1;
 const PHOTO_VISIBILITY_KEY = "catch-the-beer:photos-blurred";
+const PHOTO_VISIBILITY_TARGETS = {
+  chooseScreen: {
+    container: "cards",
+    button: "choosePhotosVisibility",
+    className: "photos-blurred",
+    blurLabel: "blurPhotos",
+    unblurLabel: "unblurPhotos",
+  },
+  gameScreen: {
+    container: "hud",
+    button: "gamePhotoVisibility",
+    className: "photo-blurred",
+    blurLabel: "blurPhoto",
+    unblurLabel: "unblurPhoto",
+  },
+  gameOverScreen: {
+    container: "gameOverPhotoPanel",
+    button: "gameOverPhotoVisibility",
+    className: "photo-blurred",
+    blurLabel: "blurPhoto",
+    unblurLabel: "unblurPhoto",
+  },
+  completionScreen: {
+    container: "completionPhotos",
+    button: "completionPhotosVisibility",
+    className: "photos-blurred",
+    blurLabel: "blurPhotos",
+    unblurLabel: "unblurPhotos",
+  },
+};
 let photosBlurred = false;
 try {
   photosBlurred = localStorage.getItem(PHOTO_VISIBILITY_KEY) === "true";
@@ -670,21 +709,12 @@ try {
 }
 
 function updatePhotoVisibility() {
-  $("cards").classList.toggle("photos-blurred", photosBlurred);
-  $("choosePhotosVisibility").setAttribute("aria-pressed", String(photosBlurred));
-  $("choosePhotosVisibility").setAttribute("aria-label", t(photosBlurred ? "unblurPhotos" : "blurPhotos"));
-
-  $("hud").classList.toggle("photo-blurred", photosBlurred);
-  $("gamePhotoVisibility").setAttribute("aria-pressed", String(photosBlurred));
-  $("gamePhotoVisibility").setAttribute("aria-label", t(photosBlurred ? "unblurPhoto" : "blurPhoto"));
-
-  $("gameOverPhotoPanel").classList.toggle("photo-blurred", photosBlurred);
-  $("gameOverPhotoVisibility").setAttribute("aria-pressed", String(photosBlurred));
-  $("gameOverPhotoVisibility").setAttribute("aria-label", t(photosBlurred ? "unblurPhoto" : "blurPhoto"));
-
-  $("completionPhotos").classList.toggle("photos-blurred", photosBlurred);
-  $("completionPhotosVisibility").setAttribute("aria-pressed", String(photosBlurred));
-  $("completionPhotosVisibility").setAttribute("aria-label", t(photosBlurred ? "unblurPhotos" : "blurPhotos"));
+  Object.values(PHOTO_VISIBILITY_TARGETS).forEach(target => {
+    const button = $(target.button);
+    $(target.container).classList.toggle(target.className, photosBlurred);
+    button.setAttribute("aria-pressed", String(photosBlurred));
+    button.setAttribute("aria-label", t(photosBlurred ? target.unblurLabel : target.blurLabel));
+  });
 }
 
 function setPhotosBlurred(blurred) {
@@ -744,13 +774,13 @@ function splitTranslationChunks(text, maxLength = 400) {
 
 async function translateChangelog(english, lang) {
   if (lang === "en") return english;
-  if (lang === "ro" && window.CHANGELOG_TEXT_RO) {
-    const bundled = window.CHANGELOG_TEXT_RO.trim();
-    try { localStorage.setItem(`changelog:${lang}:${english}`, bundled); } catch (error) { /* ignore */ }
-    return bundled;
-  }
-  if (lang === "hu" && window.CHANGELOG_TEXT_HU) {
-    const bundled = window.CHANGELOG_TEXT_HU.trim();
+  const bundledText = lang === "ro"
+    ? window.CHANGELOG_TEXT_RO
+    : lang === "hu"
+      ? window.CHANGELOG_TEXT_HU
+      : null;
+  if (bundledText) {
+    const bundled = bundledText.trim();
     try { localStorage.setItem(`changelog:${lang}:${english}`, bundled); } catch (error) { /* ignore */ }
     return bundled;
   }
@@ -888,7 +918,7 @@ function openChangelog() {
   if (activeScreen?.id === "changelogViewer") return;
   changelogReturnScreen = activeScreen?.id || "chooseScreen";
   if (!$("photoViewer").hidden) closePhotoViewer();
-  Object.keys(keys).forEach(key => { keys[key] = false; });
+  clearGameKeys();
   const text = $("changelogText");
   const english = (window.CHANGELOG_TEXT || "").trim();
   const request = ++changelogRequest;
@@ -926,35 +956,18 @@ $("photoViewer").onclick = event => {
   if (event.target === $("photoViewer")) closePhotoViewer();
 };
 $("photoViewerClose").onclick = closePhotoViewer;
-$("choosePhotosVisibility").onclick = () => {
-  setPhotosBlurred(!photosBlurred);
-};
-$("gamePhotoVisibility").onclick = () => {
-  setPhotosBlurred(!photosBlurred);
-};
-$("gameOverPhotoVisibility").onclick = () => {
-  setPhotosBlurred(!photosBlurred);
-};
-$("completionPhotosVisibility").onclick = () => {
-  setPhotosBlurred(!photosBlurred);
-};
+Object.values(PHOTO_VISIBILITY_TARGETS).forEach(({ button }) => {
+  $(button).onclick = () => setPhotosBlurred(!photosBlurred);
+});
 addEventListener("keydown", event => {
   if (event.code !== "F2" || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
 
   const activeScreen = document.querySelector(".screen.active");
-  const visibilityButton = activeScreen?.id === "gameScreen"
-    ? $("gamePhotoVisibility")
-    : activeScreen?.id === "completionScreen"
-      ? $("completionPhotosVisibility")
-      : activeScreen?.id === "gameOverScreen"
-        ? $("gameOverPhotoVisibility")
-        : activeScreen?.id === "chooseScreen"
-          ? $("choosePhotosVisibility")
-          : null;
-  if (!visibilityButton) return;
+  const visibilityTarget = PHOTO_VISIBILITY_TARGETS[activeScreen?.id];
+  if (!visibilityTarget) return;
 
   event.preventDefault();
-  visibilityButton.click();
+  $(visibilityTarget.button).click();
 });
 $("photoViewerImage").addEventListener("wheel", event => {
   event.preventDefault();

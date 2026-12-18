@@ -4,3 +4,4 @@ wrangler.jsonc
 .github
 README.md
 node_modules
+assets/photos/girls/**/*.png

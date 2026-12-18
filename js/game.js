@@ -20,7 +20,7 @@ let girls = cloneGirls(GAME_SETTINGS.standardGirls);
 
 function loadBeerImage({ path, width, height }) {
   const image = new Image();
-  const beer = { image, width, height, renderedImage: null, renderedWidth: 0, renderedHeight: 0 };
+  const beer = { renderedImage: null, renderedWidth: 0, renderedHeight: 0 };
   image.onload = () => {
     const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
     const renderedImage = document.createElement("canvas");
@@ -29,14 +29,22 @@ function loadBeerImage({ path, width, height }) {
     const renderedContext = renderedImage.getContext("2d");
     if (!renderedContext) {
       console.error(`Could not prepare beer image for rendering: ${path}`);
+      image.onload = null;
+      image.onerror = null;
       return;
     }
     renderedContext.drawImage(image, 0, 0, renderedImage.width, renderedImage.height);
     beer.renderedImage = renderedImage;
     beer.renderedWidth = renderedImage.width;
     beer.renderedHeight = renderedImage.height;
+    image.onload = null;
+    image.onerror = null;
   };
-  image.onerror = () => console.error(`Could not load beer image: ${path}`);
+  image.onerror = () => {
+    console.error(`Could not load beer image: ${path}`);
+    image.onload = null;
+    image.onerror = null;
+  };
   image.src = path;
   return beer;
 }
@@ -95,8 +103,11 @@ const W = 1340, H = 1012;
 
 function updateCanvasResolution() {
   const scale = Math.min(1, innerWidth / 1920 * devicePixelRatio, innerHeight / 1080 * devicePixelRatio);
-  canvas.width = Math.max(1, Math.round(W * scale));
-  canvas.height = Math.max(1, Math.round(H * scale));
+  const width = Math.max(1, Math.round(W * scale));
+  const height = Math.max(1, Math.round(H * scale));
+  if (canvas.width === width && canvas.height === height) return;
+  canvas.width = width;
+  canvas.height = height;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
 }
 
@@ -113,6 +124,10 @@ let gameFrameRequest = 0;
 let gameSleepTimer;
 const keys = {};
 
+function clearGameKeys() {
+  Object.keys(keys).forEach(key => { keys[key] = false; });
+}
+
 function stopGameLoop() {
   if (gameFrameRequest) cancelAnimationFrame(gameFrameRequest);
   gameFrameRequest = 0;
@@ -121,7 +136,7 @@ function stopGameLoop() {
 }
 
 function scheduleGameLoop() {
-  if (!running || gamePaused || !gameScreenElement.classList.contains("active") || stageElement.hidden ||
+  if (document.hidden || !running || gamePaused || !gameScreenElement.classList.contains("active") || stageElement.hidden ||
       gameFrameRequest || gameSleepTimer) {
     return;
   }
@@ -145,29 +160,41 @@ function wakeGameLoop() {
   scheduleGameLoop();
 }
 
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopGameLoop();
+    clearGameKeys();
+    return;
+  }
+  if (running && !gamePaused && gameScreenElement.classList.contains("active")) {
+    lastTime = performance.now();
+    scheduleGameLoop();
+  }
+});
+
 function startGame(girlIndex) {
   stopGameLoop();
   resetPauseMenu();
   currentGirlIndex = girlIndex;
-  currentGirl   = girls[girlIndex];
+  currentGirl = girls[girlIndex];
   ensureUnlockPoints(currentGirl.photos.length);
-  unlockedCount = 1;                       
-  score         = 0;
+  unlockedCount = 1;
+  score = 0;
   livesRemaining = GAME_SETTINGS.lives.count;
-  extraLives    = 0;
+  extraLives = 0;
   extraLivesCollected = 0;
   extraLifeLevels = [];
-  items         = [];
+  items = [];
   nextItems.length = 0;
-  crate         = {
+  crate = {
     x: W / 2 - GAME_SETTINGS.catcherWidth / 2,
     w: GAME_SETTINGS.catcherWidth,
     h: GAME_SETTINGS.catcherHeight,
   };
-  spawnTimer    = 0;
+  spawnTimer = 0;
   photoPauseUntil = 0;
-  running       = true;
-  lastTime      = performance.now();
+  running = true;
+  lastTime = performance.now();
 
   $("score").textContent = "0";
   updateGameProgress();
@@ -258,8 +285,12 @@ function getExtraLifeSpawnChance() {
     : GAME_SETTINGS.extraLife.secondChance;
 }
 
+function getLevelSpeedMultiplier() {
+  return 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+}
+
 function spawnItem() {
-  const levelSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+  const levelSpeedMultiplier = getLevelSpeedMultiplier();
   const extraLifeChance = getExtraLifeSpawnChance();
   const isExtraLife = extraLifeChance > 0 && Math.random() < extraLifeChance;
   items.push({
@@ -274,7 +305,7 @@ function spawnItem() {
 }
 
 function getSpawnDelay() {
-  const levelSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+  const levelSpeedMultiplier = getLevelSpeedMultiplier();
   const averageSpeed = (
     GAME_SETTINGS.beerSpeedMinimum +
     GAME_SETTINGS.beerSpeedRandomRange / 2 +
@@ -301,27 +332,18 @@ function getNextBeerImage() {
 }
 
 
-function drawBottle(x, y) {
-}
-
 function drawFallingItem(item) {
-  if (item.beer.renderedImage) {
-    ctx.drawImage(
-      item.beer.renderedImage,
-      item.x + 26 - item.beer.renderedWidth / 2,
-      item.y + 59 - item.beer.renderedHeight / 2
-    );
-  } else {
-    drawBottle(item.x, item.y);
-  }
+  if (!item.beer.renderedImage) return;
+  ctx.drawImage(
+    item.beer.renderedImage,
+    item.x + 26 - item.beer.renderedWidth / 2,
+    item.y + 59 - item.beer.renderedHeight / 2
+  );
 }
 
 function drawCrate() {
   const y = H - crate.h - 10;
-  if (renderedCatcherImage) {
-    ctx.drawImage(renderedCatcherImage, crate.x, y);
-    return;
-  }
+  if (renderedCatcherImage) ctx.drawImage(renderedCatcherImage, crate.x, y);
 }
 
 
@@ -392,9 +414,9 @@ function addScore(points) {
 
   const target = unlockPoints[unlockedCount - 1];
   if (target !== undefined && score >= target) {
-    const previousSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+    const previousSpeedMultiplier = getLevelSpeedMultiplier();
     unlockedCount++;
-    const newSpeedMultiplier = 1 + (unlockedCount - 1) * GAME_SETTINGS.speedIncreasePerPhoto;
+    const newSpeedMultiplier = getLevelSpeedMultiplier();
     items.forEach(item => {
       item.speed *= newSpeedMultiplier / previousSpeedMultiplier;
     });
@@ -404,7 +426,7 @@ function addScore(points) {
     }
     updateSidePanel(unlockedCount - 1);     
     photoPauseUntil = performance.now() + Math.max(0, GAME_SETTINGS.photoChangePauseSeconds) * 1000;
-    Object.keys(keys).forEach(key => { keys[key] = false; });
+    clearGameKeys();
   }
 }
 

@@ -1,4 +1,12 @@
 window.CHANGELOG_TEXT = `
+Changelog 1.0.9
+
+Fixes / Adjustments
+
+== Photos load faster.
+== Optimised the code for even better performance.
+
+
 Changelog 1.0.8
 
 Fixes / Adjustments

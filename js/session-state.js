@@ -3,28 +3,47 @@ let sessionStateReady = false;
 
 function saveSessionState() {
   if (!sessionStateReady) return;
-  const game = currentGirl && crate ? {
-    girlIndex: currentGirlIndex,
-    cover: currentGirl.photos[0],
-    score, unlockedCount, livesRemaining, extraLives, extraLivesCollected, extraLifeLevels,
-    crateX: crate.x, spawnTimer, running: Boolean(running), paused: gamePaused,
-    photoPause: Math.max(0, photoPauseUntil - performance.now()),
-    beerSpawnOrder, beerSpawnIndex,
-    items: items.map(item => ({
-      x: item.x, y: item.y, speed: item.speed,
-      beerIndex: item.isExtraLife ? -1 : beerImages.indexOf(item.beer),
-    })),
-  } : null;
+  const game = currentGirl && crate
+    ? {
+        girlIndex: currentGirlIndex,
+        cover: currentGirl.photos[0],
+        score,
+        unlockedCount,
+        livesRemaining,
+        extraLives,
+        extraLivesCollected,
+        extraLifeLevels,
+        crateX: crate.x,
+        spawnTimer,
+        running: Boolean(running),
+        paused: gamePaused,
+        photoPause: Math.max(0, photoPauseUntil - performance.now()),
+        beerSpawnOrder,
+        beerSpawnIndex,
+        items: items.map(item => ({
+          x: item.x,
+          y: item.y,
+          speed: item.speed,
+          beerIndex: item.isExtraLife ? -1 : beerImages.indexOf(item.beer),
+        })),
+      }
+    : null;
   const photo = $("photoViewerImage");
   const state = {
     screen: document.querySelector(".screen.active")?.id || "chooseScreen",
-    settingsReturnScreen, changelogReturnScreen,
+    settingsReturnScreen,
+    changelogReturnScreen,
     settingsTab: document.querySelector(".settingsTab.active")?.dataset.tab,
-    pages: Object.fromEntries(["cards", "completionPhotos"].map(id => [id,
-      Number($(id === "cards" ? "cardDots" : "completionDots")
-        .querySelector(".active")?.dataset.page || 0),
-    ])),
-    photo: $("photoViewer").hidden ? null : { src: photo.getAttribute("src"), alt: photo.alt },
+    pages: Object.fromEntries(
+      ["cards", "completionPhotos"].map(id => [
+        id,
+        Number($(id === "cards" ? "cardDots" : "completionDots")
+          .querySelector(".active")?.dataset.page || 0),
+      ])
+    ),
+    photo: $("photoViewer").hidden
+      ? null
+      : { src: photo.getAttribute("src"), alt: photo.alt },
     changelogScroll: $("changelogText").scrollTop,
     game,
   };
@@ -35,6 +54,103 @@ function saveSessionState() {
   }
 }
 
+function getCurrentPhotoPath(path) {
+  return typeof path === "string" ? path.replace(/\.png$/i, ".webp") : "";
+}
+
+function isValidSavedGame(game) {
+  if (!game || !Number.isInteger(game.girlIndex) || !girls[game.girlIndex]) {
+    return false;
+  }
+
+  const girl = girls[game.girlIndex];
+  const hasValidScore = Number.isFinite(game.score) && game.score >= 0;
+  const hasValidProgress = Number.isInteger(game.unlockedCount) &&
+    game.unlockedCount >= 1 &&
+    game.unlockedCount <= girl.photos.length;
+  const hasValidLives = Number.isInteger(game.livesRemaining) &&
+    game.livesRemaining >= 0 &&
+    game.livesRemaining <= GAME_SETTINGS.lives.count + game.score;
+  const hasValidExtraLives = game.extraLives === undefined ||
+    (Number.isInteger(game.extraLives) &&
+      game.extraLives >= 0 &&
+      game.extraLives <= game.livesRemaining);
+  const hasValidCollectedExtraLives = game.extraLivesCollected === undefined ||
+    (Number.isInteger(game.extraLivesCollected) &&
+      game.extraLivesCollected >= 0 &&
+      game.extraLivesCollected <= GAME_SETTINGS.extraLife.maxPerGame &&
+      Array.isArray(game.extraLifeLevels) &&
+      game.extraLifeLevels.length <= game.extraLivesCollected &&
+      game.extraLifeLevels.every(level =>
+        Number.isInteger(level) &&
+        level >= 1 &&
+        level <= game.unlockedCount
+      ));
+
+  return girl.photos[0] === getCurrentPhotoPath(game.cover) &&
+    [game.score, game.unlockedCount, game.livesRemaining, game.crateX, game.spawnTimer]
+      .every(Number.isFinite) &&
+    hasValidScore &&
+    hasValidProgress &&
+    hasValidLives &&
+    hasValidExtraLives &&
+    hasValidCollectedExtraLives &&
+    Array.isArray(game.items);
+}
+
+function restoreSavedGame(game) {
+  currentGirlIndex = game.girlIndex;
+  currentGirl = girls[currentGirlIndex];
+  ensureUnlockPoints(currentGirl.photos.length);
+  score = game.score;
+  unlockedCount = game.unlockedCount;
+  updateGameProgress();
+  livesRemaining = game.livesRemaining;
+  extraLives = Number.isInteger(game.extraLives)
+    ? game.extraLives
+    : Math.max(0, game.livesRemaining - GAME_SETTINGS.lives.count);
+
+  if (Number.isInteger(game.extraLivesCollected)) {
+    extraLivesCollected = game.extraLivesCollected;
+    extraLifeLevels = [...game.extraLifeLevels];
+  } else {
+    extraLivesCollected = Math.min(
+      GAME_SETTINGS.extraLife.maxPerGame,
+      Math.max(extraLives, game.livesRemaining - GAME_SETTINGS.lives.count)
+    );
+    extraLifeLevels = Array(extraLivesCollected).fill(game.unlockedCount);
+  }
+
+  crate = {
+    x: Math.max(0, Math.min(W - GAME_SETTINGS.catcherWidth, game.crateX)),
+    w: GAME_SETTINGS.catcherWidth,
+    h: GAME_SETTINGS.catcherHeight,
+  };
+  spawnTimer = game.spawnTimer;
+  photoPauseUntil = performance.now() + Math.max(0, Number(game.photoPause) || 0);
+  items = game.items
+    .filter(item => Number.isInteger(item.beerIndex) &&
+      (item.beerIndex === -1 || beerImages[item.beerIndex]) &&
+      [item.x, item.y, item.speed].every(Number.isFinite))
+    .map(({ beerIndex, ...item }) => ({
+      ...item,
+      beer: beerIndex === -1 ? extraLifeBeer : beerImages[beerIndex],
+      isExtraLife: beerIndex === -1,
+    }));
+  beerSpawnOrder = Array.isArray(game.beerSpawnOrder)
+    ? game.beerSpawnOrder.filter(index => Number.isInteger(index) && beerImages[index])
+    : [];
+  beerSpawnIndex = Math.max(
+    0,
+    Math.min(beerSpawnOrder.length, Number(game.beerSpawnIndex) || 0)
+  );
+  $("score").textContent = String(score);
+  $("lives").hidden = !livesEnabled;
+  $("livesGroup").hidden = !livesEnabled;
+  updateLivesDisplay();
+  updateSidePanel(unlockedCount - 1);
+}
+
 async function restoreSessionState() {
   try {
     const saved = JSON.parse(localStorage.getItem(SESSION_STATE_KEY) || "null");
@@ -43,69 +159,10 @@ async function restoreSessionState() {
     const validScreen = id => screens.has(id) ? id : "chooseScreen";
     let screen = validScreen(saved.screen);
     const game = saved.game;
-    const validGame = game && Number.isInteger(game.girlIndex) && girls[game.girlIndex] &&
-      girls[game.girlIndex].photos[0] === game.cover &&
-      [game.score, game.unlockedCount, game.livesRemaining, game.crateX, game.spawnTimer]
-        .every(Number.isFinite) && game.score >= 0 &&
-      Number.isInteger(game.unlockedCount) && game.unlockedCount >= 1 &&
-      game.unlockedCount <= girls[game.girlIndex].photos.length &&
-      Number.isInteger(game.livesRemaining) && game.livesRemaining >= 0 &&
-      game.livesRemaining <= GAME_SETTINGS.lives.count + game.score &&
-      (game.extraLives === undefined || Number.isInteger(game.extraLives) &&
-        game.extraLives >= 0 && game.extraLives <= game.livesRemaining) &&
-      (game.extraLivesCollected === undefined ||
-        Number.isInteger(game.extraLivesCollected) &&
-        game.extraLivesCollected >= 0 &&
-        game.extraLivesCollected <= GAME_SETTINGS.extraLife.maxPerGame &&
-        Array.isArray(game.extraLifeLevels) &&
-        game.extraLifeLevels.length <= game.extraLivesCollected &&
-        game.extraLifeLevels.every(level =>
-          Number.isInteger(level) && level >= 1 && level <= game.unlockedCount)) &&
-      Array.isArray(game.items);
+    const validGame = isValidSavedGame(game);
 
     if (validGame) {
-      currentGirlIndex = game.girlIndex;
-      currentGirl = girls[currentGirlIndex];
-      ensureUnlockPoints(currentGirl.photos.length);
-      score = game.score;
-      unlockedCount = game.unlockedCount;
-      updateGameProgress();
-      livesRemaining = game.livesRemaining;
-      extraLives = Number.isInteger(game.extraLives)
-        ? game.extraLives
-        : Math.max(0, game.livesRemaining - GAME_SETTINGS.lives.count);
-      if (Number.isInteger(game.extraLivesCollected)) {
-        extraLivesCollected = game.extraLivesCollected;
-        extraLifeLevels = [...game.extraLifeLevels];
-      } else {
-        extraLivesCollected = Math.min(
-          GAME_SETTINGS.extraLife.maxPerGame,
-          Math.max(extraLives, game.livesRemaining - GAME_SETTINGS.lives.count)
-        );
-        extraLifeLevels = Array(extraLivesCollected).fill(game.unlockedCount);
-      }
-      crate = {
-        x: Math.max(0, Math.min(W - GAME_SETTINGS.catcherWidth, game.crateX)),
-        w: GAME_SETTINGS.catcherWidth, h: GAME_SETTINGS.catcherHeight,
-      };
-      spawnTimer = game.spawnTimer;
-      photoPauseUntil = performance.now() + Math.max(0, Number(game.photoPause) || 0);
-      items = game.items.filter(item => Number.isInteger(item.beerIndex) &&
-        (item.beerIndex === -1 || beerImages[item.beerIndex]) &&
-        [item.x, item.y, item.speed].every(Number.isFinite))
-        .map(({ beerIndex, ...item }) => ({
-          ...item,
-          beer: beerIndex === -1 ? extraLifeBeer : beerImages[beerIndex],
-          isExtraLife: beerIndex === -1,
-        }));
-      beerSpawnOrder = Array.isArray(game.beerSpawnOrder)
-        ? game.beerSpawnOrder.filter(index => Number.isInteger(index) && beerImages[index]) : [];
-      beerSpawnIndex = Math.max(0, Math.min(beerSpawnOrder.length, Number(game.beerSpawnIndex) || 0));
-      $("score").textContent = String(score);
-      $("lives").hidden = !livesEnabled;
-      $("livesGroup").hidden = !livesEnabled;
-      updateLivesDisplay();
-      updateSidePanel(unlockedCount - 1);
+      restoreSavedGame(game);
     }
 
     const gameScreens = new Set(["gameScreen", "completionScreen", "gameOverScreen"]);
