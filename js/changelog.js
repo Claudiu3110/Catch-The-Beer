@@ -169,6 +169,31 @@ Adjustments
 `;
 
 window.CHANGELOG_TEXT_RO = `
+v1.1.1
+
+Corectări / Ajustări
+
+== Animația fotografiilor la trecerea cursorului este mai fluidă.
+== Jocul are un nou domeniu: catchthebeer.xyz.
+== Meniul de setări a fost redesenat.
+== La trecerea cursorului peste o melodie, aceasta are aceeași culoare ca melodia selectată.
+== Jurnalul de modificări a fost redesenat.
+== Butonul Închide din vizualizarea fotografiei pe tot ecranul a fost înlocuit cu o pictogramă în formă de X.
+== Designul catcherului a devenit mai haios.
+== Pictograma filei browserului depinde de limba selectată, iar culoarea ei de tema sezonieră.
+== Structura folderelor a fost reorganizată pentru a găsi mai ușor fișierele.
+
+Adăugiri
+
+== Opțiuni pentru ajustarea sensibilității și personalizarea comenzilor în meniul Setări.
+== Animație la ascunderea sau afișarea fotografiilor.
+== Animații la schimbarea filelor din Setări și la extinderea versiunilor din jurnal.
+== Animații la deschiderea și închiderea meniurilor Setări și Jurnal de modificări.
+== Animație la revenirea la meniul principal din ecranul de final.
+== Animație la mărirea sau micșorarea fotografiei din ecranul de final.
+== Comutator pentru modul întunecat în meniul Setări.
+== Jingle Bells va fi redată când tema de Crăciun este activă și limba engleză este selectată.
+
 v1.1.0
 
 Corectări / Ajustări
@@ -300,11 +325,36 @@ Ajustări
 `;
 
 window.CHANGELOG_TEXT_HU = `
+v1.1.1
+
+Javítások / Módosítások
+
+== Simább lett a fotók animációja, amikor föléjük visszük a kurzort.
+== A játék új domainje: catchthebeer.xyz.
+== Megújult a beállítások menü.
+== Ha egy zeneszám fölé visszük a kurzort, ugyanolyan színű lesz, mint a kijelölt szám.
+== Megújult a változásnapló menü.
+== A teljes képernyős fotónézet Bezárás gombját X ikonra cseréltük.
+== A catcher új, mókásabb külsőt kapott.
+== A böngészőlap ikonja a kiválasztott nyelvhez igazodik, a színe pedig az évszakos témától függ.
+== A mappastruktúra átrendezésével könnyebb megtalálni a fájlokat.
+
+Hozzáadások
+
+== A beállításokban módosítható a vezérlés érzékenysége és testreszabhatók az irányítások.
+== Animáció a fotók elrejtésekor és megjelenítésekor.
+== Animáció a beállítási fülek váltásakor és a változásnapló kiadásainak lenyitásakor.
+== Animáció a Beállítások és a Változásnapló megnyitásakor és bezárásakor.
+== Animáció a főmenübe való visszatéréskor a befejező képernyőről.
+== Animáció a befejező képernyő fotójának nagyításakor és kicsinyítésekor.
+== Sötét mód kapcsoló a beállítások menüben.
+== Angol nyelv választásakor a Jingle Bells szól, ha aktív a karácsonyi téma.
+
 v1.1.0
 
-Corectări / Ajustări
+Javítások / Módosítások
 
-== Am eliminat lag-ul la trecerea cursorului peste fotografii și la derularea lor.
+== Megszüntettük a késést a fotók fölé húzásakor és görgetésekor.
 
 v1.0.9
 
