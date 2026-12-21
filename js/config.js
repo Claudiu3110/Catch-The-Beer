@@ -12,14 +12,18 @@ const createMusicTrack = (id, name, fileName = id) => ({
   src: `${MUSIC_FOLDER}/${fileName}.mp3`,
 });
 
+const MISC = "assets/misc/";
+const SMALL_BEER = { width: 100, height: 150 };
+
 const GAME_SETTINGS = {
   standardGirls: GIRL_IDS.map(id => ({
-    folder: `assets/photos/girls/${id}`,
+    folder: `assets/girls/${id}`,
     photoNames: Array.from(
       { length: GIRL_PHOTO_COUNT },
       (_, index) => `${index + 1}.webp`
     ),
   })),
+
 
   menuTagline: {
     fontSize: 50,
@@ -28,18 +32,25 @@ const GAME_SETTINGS = {
     left: 1590,
     width: 330,
   },
-  catcherImagePath: "assets/photos/misc/catcher.webp",
-  lifeBottleImagePath: "assets/photos/misc/lives.webp",
+
+  catcherImagePath:  MISC + "catcher.webp",
+  catcherWidth: 210,
+  catcherHeight: 164,
+
+  lifeBottleImagePath: MISC + "lives.webp",
+  lives: {
+    enabled: true,
+    count: 3,
+  },
   extraLife: {
+    path:  MISC + "lives-gold.webp",
+    width: 60,
+    height: 180,
     firstChance: 0.0032,
     secondChance: 0.000032,
     maxPerGame: 2,
-    path: "assets/photos/misc/lives-gold.webp",
-    width: 60,
-    height: 180,
   },
-  catcherWidth: 210,
-  catcherHeight: 164,
+
   crateSpeed: 900,
   beerSpeedMinimum: 200,
   beerSpeedRandomRange: 80,
@@ -48,17 +59,15 @@ const GAME_SETTINGS = {
   photoChangePauseSeconds: 2,
   targetFallingBottles: 4,
   minimumSpawnDelay: 0.05,
-  lives: {
-    enabled: true,
-    count: 3,
-  },
+
   beerImages: [
-    { path: "assets/photos/misc/beer.webp", width: 250, height: 450 },
-    { path: "assets/photos/misc/beer2.webp", width: 100, height: 150 },
-    { path: "assets/photos/misc/beer3.webp", width: 80, height: 150 },
-    { path: "assets/photos/misc/beer4.webp", width: 100, height: 150 },
-    { path: "assets/photos/misc/beerbig.webp", width: 100, height: 150 },
+    { path: MISC + "beer.webp",    width: 250, height: 450 },
+    { path: MISC + "beer2.webp",   ...SMALL_BEER },
+    { path: MISC + "beer3.webp",   width: 80, height: 150 },
+    { path: MISC + "beer4.webp",   ...SMALL_BEER },
+    { path: MISC + "beerbig.webp", ...SMALL_BEER },
   ],
+
   photoUnlockPoints: [...PHOTO_UNLOCK_POINTS],
   bottlePoints: 1,
   mainMusic: createMusicTrack("ochiitai", "Ochii Tai"),
@@ -73,9 +82,15 @@ const GAME_SETTINGS = {
     createMusicTrack("saiubestidouafemei", "Sa iubesti doua femei"),
     createMusicTrack("dalibomba", "Dali Bomba"),
     createMusicTrack("multabranzatelemea", "Multa branza telemea"),
+    createMusicTrack("jinglebells", "Jingle Bells"),
     createMusicTrack("murutmargaritar", "Marut Margaritar", "marutmargaritar"),
   ],
 };
+
+
+
+
+
 
 const translated = (ro, en, hu) => ({ ro, en, hu });
 
@@ -88,9 +103,24 @@ const TRANSLATIONS = {
   settings: translated("Setari", "Settings", "Beállítások"),
   tabDisplay: translated("Afisare", "Display", "Megjelenítés"),
   tabMusic: translated("Muzica", "Music", "Zene"),
+  tabControls: translated("Comenzi", "Controls", "Irányítás"),
+  darkMode: translated("Mod intunecat", "Dark mode", "Sötét mód"),
   language: translated("Limba", "Language", "Nyelv"),
   music: translated("Muzica", "Music", "Zene"),
   volume: translated("Volum", "Volume", "Hangerő"),
+  pointerSensitivity: translated("Sensibilitate mouse", "Mouse sensitivity", "Egér érzékenysége"),
+  controlActions: translated("Actiuni in joc", "Game actions", "Játékbeli műveletek"),
+  hidePhotosAction: translated("Ascunde fotografiile", "Hide photos", "Fotók elrejtése"),
+  pauseAction: translated("Pauza / continua", "Pause / resume", "Szünet / folytatás"),
+  changeKey: translated("Schimba tasta", "Change key", "Billentyű módosítása"),
+  pressKey: translated("Apasa o tasta...", "Press a key...", "Nyomj le egy billentyűt..."),
+  keyAlreadyUsed: translated(
+    "Tasta este deja folosita.",
+    "That key is already assigned.",
+    "Ez a billentyű már hozzá van rendelve."
+  ),
+  bindingCancelled: translated("Modificare anulata.", "Key change cancelled.", "Billentyűcsere megszakítva."),
+  spaceKey: translated("Spatiu", "Space", "Szóköz"),
   off: translated("Oprit", "Off", "Ki"),
   backToMenu: translated("Inapoi la meniu", "Back to menu", "Vissza a menübe"),
   back: translated("Inapoi", "Back", "Vissza"),

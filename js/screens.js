@@ -5,12 +5,24 @@ let settingsSaveTimer;
 let persistenceErrorShown = false;
 const livesEnabled = GAME_SETTINGS.lives.enabled;
 const CHRISTMAS_TRACK_ID = "murutmargaritar";
+const ENGLISH_CHRISTMAS_TRACK_ID = "jinglebells";
+const CHRISTMAS_TRACK_IDS = new Set([CHRISTMAS_TRACK_ID, ENGLISH_CHRISTMAS_TRACK_ID]);
 
 function getAvailableMusicTracks() {
   const tracks = [GAME_SETTINGS.mainMusic, ...GAME_SETTINGS.additionalMusic];
   return document.body.classList.contains("christmas-mode")
     ? tracks
-    : tracks.filter(track => track.id !== CHRISTMAS_TRACK_ID);
+    : tracks.filter(track => !CHRISTMAS_TRACK_IDS.has(track.id));
+}
+
+function syncSeasonalMusicForLanguage() {
+  if (!document.body.classList.contains("christmas-mode") ||
+      !CHRISTMAS_TRACK_IDS.has(musicTrackId)) {
+    return;
+  }
+  musicTrackId = currentLanguage === "en"
+    ? ENGLISH_CHRISTMAS_TRACK_ID
+    : CHRISTMAS_TRACK_ID;
 }
 
 function pickRandomTrackId(excludeId) {
@@ -21,6 +33,11 @@ function pickRandomTrackId(excludeId) {
 
 let musicTrackId = pickRandomTrackId();
 let musicVolume = 0.05;
+let controlSensitivity = 1;
+let darkMode = false;
+let actionKeys = { hidePhotos: "F2", pause: "Space" };
+let listeningForActionKey = null;
+let actionBindingMessage = "";
 let musicAudioContext;
 let musicTimer;
 let musicStep = 0;
@@ -64,6 +81,9 @@ function saveSettings() {
     transaction.objectStore(SETTINGS_STORE_NAME).put({
       musicTrackId,
       musicVolume,
+      controlSensitivity,
+      darkMode,
+      actionKeys: { ...actionKeys },
       language: currentLanguage,
     }, "current");
     transaction.oncomplete = () => {
@@ -92,7 +112,25 @@ function restoreSettings(saved) {
   musicVolume = Number.isFinite(saved.musicVolume) && saved.musicVolume >= 0 && saved.musicVolume <= 1
     ? saved.musicVolume
     : 0.05;
+  darkMode = typeof saved.darkMode === "boolean" ? saved.darkMode : false;
+  applyDarkMode();
   currentLanguage = isKnownLanguage(saved.language) ? saved.language : "ro";
+  controlSensitivity = Number.isFinite(saved.controlSensitivity) &&
+      saved.controlSensitivity >= 0.5 && saved.controlSensitivity <= 2
+    ? saved.controlSensitivity
+    : 1;
+  if (isSupportedActionKey(saved.actionKeys?.hidePhotos) &&
+      isSupportedActionKey(saved.actionKeys?.pause) &&
+      saved.actionKeys.hidePhotos !== saved.actionKeys.pause) {
+    actionKeys = {
+      hidePhotos: saved.actionKeys.hidePhotos,
+      pause: saved.actionKeys.pause,
+    };
+  }
+}
+
+function isSupportedActionKey(code) {
+  return /^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|F(?:[1-9]|1[0-2])|Space)$/.test(code);
 }
 
 
@@ -114,13 +152,108 @@ function buildMusicOptions() {
 
   select.value = musicTrackId;
   $("musicVolume").value = String(musicVolume);
-  $("musicVolumeValue").textContent = `${Math.round(musicVolume * 100)}%`;
+  updateMusicVolumeDisplay();
+}
+
+function updateMusicVolumeDisplay() {
+  const percentage = Math.round(musicVolume * 100);
+  $("musicVolumeValue").textContent = `${percentage}%`;
+  updateSliderProgress($("musicVolume"));
+}
+
+function updateSliderProgress(slider) {
+  const min = Number(slider.min);
+  const max = Number(slider.max);
+  const progress = ((Number(slider.value) - min) / (max - min)) * 100;
+  slider.style.setProperty("--slider-progress", `${progress}%`);
+}
+
+function applyDarkMode() {
+  document.body.classList.toggle("dark-mode", darkMode);
+  const toggle = $("darkModeToggle");
+  toggle.checked = darkMode;
+  toggle.setAttribute("aria-checked", String(darkMode));
+}
+
+function formatControlKey(code) {
+  if (code === "Space") return t("spaceKey");
+  if (code.startsWith("Key")) return code.slice(3);
+  if (code.startsWith("Digit")) return code.slice(5);
+  if (code.startsWith("Numpad")) return `Numpad ${code.slice(6)}`;
+  return code;
+}
+
+function updateControlSettingsUI() {
+  const sensitivitySlider = $("controlSensitivity");
+  sensitivitySlider.value = String(controlSensitivity);
+  updateSliderProgress(sensitivitySlider);
+  $("controlSensitivityValue").textContent = `${controlSensitivity.toFixed(1)}x`;
+
+  for (const action of ["hidePhotos", "pause"]) {
+    const button = $(`bind${action === "hidePhotos" ? "Hide" : "Pause"}Key`);
+    const label = t(action === "hidePhotos" ? "hidePhotosAction" : "pauseAction");
+    const listening = listeningForActionKey === action;
+    button.textContent = listening ? t("pressKey") : formatControlKey(actionKeys[action]);
+    button.setAttribute("aria-label", `${label}: ${t("changeKey")}`);
+    button.setAttribute("aria-pressed", String(listening));
+    button.classList.toggle("listening", listening);
+  }
+
+  $("controlBindingStatus").textContent = actionBindingMessage
+    ? t(actionBindingMessage)
+    : "";
+}
+
+function startActionKeyBinding(action) {
+  listeningForActionKey = action;
+  actionBindingMessage = "";
+  updateControlSettingsUI();
+}
+
+function cancelActionKeyBinding(message = "") {
+  listeningForActionKey = null;
+  actionBindingMessage = message;
+  updateControlSettingsUI();
+}
+
+function captureActionKey(event) {
+  if (!listeningForActionKey) return;
+
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+  if (event.code === "Escape") {
+    cancelActionKeyBinding("bindingCancelled");
+    return;
+  }
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+      !isSupportedActionKey(event.code)) return;
+
+  const otherAction = listeningForActionKey === "hidePhotos" ? "pause" : "hidePhotos";
+  if (actionKeys[otherAction] === event.code) {
+    actionBindingMessage = "keyAlreadyUsed";
+    updateControlSettingsUI();
+    return;
+  }
+
+  actionKeys[listeningForActionKey] = event.code;
+  cancelActionKeyBinding();
+  if (settingsDatabase) saveSettings().catch(reportPersistenceError);
 }
 
 
 function applyLanguage() {
   document.documentElement.lang = currentLanguage;
   document.title = t("pageTitle");
+  const faviconLetter = currentLanguage === "ro"
+    ? "p"
+    : currentLanguage === "hu"
+      ? "k"
+      : "c";
+  const faviconColor = document.body.classList.contains("christmas-mode")
+    ? "red"
+    : "green";
+  $("siteFavicon").href = `assets/icons/${faviconColor}-${faviconLetter}.svg`;
   $("loadingTitleLabel").textContent = t("menuTitle");
   $("loadingText").textContent = t("loading");
 
@@ -130,11 +263,17 @@ function applyLanguage() {
   setText("menuTagline", "menuTagline");
   setText("settingsBtn", "settings");
   setText("settingsTitle", "settings");
-  setText("tabDisplay", "tabDisplay");
-  setText("tabMusic", "tabMusic");
+  setText("tabDisplayLabel", "tabDisplay");
+  setText("tabMusicLabel", "tabMusic");
+  setText("tabControlsLabel", "tabControls");
+  setText("darkModeLabel", "darkMode");
   setText("languageLabel", "language");
   setText("musicLabel", "music");
   setText("volumeLabel", "volume");
+  setText("controlSensitivityLabel", "pointerSensitivity");
+  setText("controlActionsTitle", "controlActions");
+  setText("hidePhotosLabel", "hidePhotosAction");
+  setText("pauseGameLabel", "pauseAction");
   updateSettingsBackButton();
   setText("pauseTitle", "paused");
   setText("pauseResumeBtn", "resumeGame");
@@ -147,10 +286,8 @@ function applyLanguage() {
   setText("gameOverScoreLabel", "beersCaught");
   setText("gameOverNewGameBtn", "newGame");
   setText("gameOverBackBtn", "mainMenu");
-  setText("photoViewerClose", "close");
   setText("changelogTitle", "changelogTitle");
   setText("changelogClose", "close");
-
   $("githubLink").setAttribute("aria-label", t("githubLabel"));
   $("changelogLink").setAttribute("aria-label", t("changelogLabel"));
   $("changelogViewer").setAttribute("aria-label", t("changelogTitle"));
@@ -159,7 +296,9 @@ function applyLanguage() {
   updatePhotoVisibility();
   $("languageSelect").value = currentLanguage;
 
+  syncSeasonalMusicForLanguage();
   buildMusicOptions();
+  updateControlSettingsUI();
   if (typeof livesRemaining === "number") {
     $("lives").setAttribute(
       "aria-label",
@@ -169,6 +308,7 @@ function applyLanguage() {
 }
 
 function showSettingsTab(tab) {
+  if (listeningForActionKey) cancelActionKeyBinding();
   document.querySelectorAll(".settingsTab").forEach(button => {
     const active = button.dataset.tab === tab;
     button.classList.toggle("active", active);
@@ -244,19 +384,18 @@ let completionShortcutPosition = 0;
 let completionShortcutLastPress = 0;
 let settingsReturnScreen = "chooseScreen";
 let settingsWillResumeGame = false;
+const SCREEN_CLOSE_ANIMATION_MS = 550;
+const FINISH_CLOSE_ANIMATION_MS = 900;
 
 function updateSettingsBackButton() {
-  let key = "back";
-  if (settingsReturnScreen === "gameScreen") {
-    key = settingsWillResumeGame ? "resumeGame" : "back";
-  } else if (settingsReturnScreen === "chooseScreen") {
-    key = "backToMenu";
-  }
-  $("settingsBackBtn").textContent = t(key);
+  $("settingsBackBtn").textContent = t("close");
 }
 
 function openSettings() {
-  if (!$("changelogViewer").hidden) closeChangelog();
+  if (!$("changelogViewer").hidden) {
+    closeChangelog(openSettings);
+    return;
+  }
   if (!$("photoViewer").hidden) closePhotoViewer();
   const activeScreen = document.querySelector(".screen.active");
   if (activeScreen?.id === "settingsScreen") return;
@@ -268,7 +407,29 @@ function openSettings() {
   showScreen("settingsScreen");
 }
 
-function showScreen(id) {
+function closeScreenWithAnimation(id, returnScreen, onClose) {
+  const screen = $(id);
+  if (screen.classList.contains("closing")) return;
+  if (!screen.classList.contains("active") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    showScreen(returnScreen);
+    onClose?.();
+    return;
+  }
+
+  screen.classList.add("closing");
+  showScreen(returnScreen, id);
+  setTimeout(() => {
+    if (!screen.classList.contains("closing")) return;
+    screen.classList.remove("closing");
+    if (id === "changelogViewer") screen.hidden = true;
+    onClose?.();
+  }, ["completionScreen", "gameOverScreen"].includes(id)
+    ? FINISH_CLOSE_ANIMATION_MS
+    : SCREEN_CLOSE_ANIMATION_MS);
+}
+
+function showScreen(id, closingScreenId = null) {
   if (id !== "gameScreen" && resumeCountdownTimer) {
     clearInterval(resumeCountdownTimer);
     resumeCountdownTimer = null;
@@ -277,10 +438,26 @@ function showScreen(id) {
   completionShortcutPosition = 0;
   $("gameStats").hidden = id !== "gameScreen";
   $("gameControls").hidden = id !== "gameScreen";
-  $("changelogViewer").hidden = id !== "changelogViewer";
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $("changelogViewer").hidden =
+    id !== "changelogViewer" && closingScreenId !== "changelogViewer";
+  document.querySelectorAll(".screen").forEach(s => {
+    if (s.id === closingScreenId) {
+      s.classList.remove("active");
+      return;
+    }
+    s.classList.remove("active", "closing");
+  });
   if (id !== "chooseScreen") {
-    $("chooseScreen").classList.remove("fading-from-game", "leaving-to-game");
+    $("chooseScreen").classList.remove(
+      "fading-from-game",
+      "leaving-to-game",
+      "fading-from-finish"
+    );
+  } else {
+    $("chooseScreen").classList.toggle(
+      "fading-from-finish",
+      ["completionScreen", "gameOverScreen"].includes(closingScreenId)
+    );
   }
   $(id).classList.add("active");
   const inGame = id === "gameScreen";
@@ -326,20 +503,22 @@ function buildChooseScreen() {
     card.className = "card";
     const cover = photoElement(girl, 0, undefined, true);
     card.appendChild(cover);
-    card.onclick = () => {
-      startGameFromMenu(i);
-    };
+    card.onclick = () => beginGameFromMenu(i);
     $("cards").appendChild(card);
   });
 }
 
 function showChooseScreen() {
   $("cards").dispatchEvent(new CustomEvent("restore-page", { detail: 0 }));
-  showScreen("chooseScreen");
+  const activeFinishScreen = ["completionScreen", "gameOverScreen"].find(id =>
+    $(id).classList.contains("active")
+  );
+  if (activeFinishScreen) closeScreenWithAnimation(activeFinishScreen, "chooseScreen");
+  else showScreen("chooseScreen");
 }
 
 let enteringGameFromMenu = false;
-function startGameFromMenu(girlIndex) {
+function beginGameFromMenu(girlIndex) {
   if (enteringGameFromMenu) return;
   enteringGameFromMenu = true;
   const chooseScreen = $("chooseScreen");
@@ -358,21 +537,39 @@ function startGameFromMenu(girlIndex) {
 
 $("settingsBtn").onclick = openSettings;
 $("settingsLink").onclick = openSettings;
-$("settingsBackBtn").onclick = () => {
-  showScreen(settingsReturnScreen);
-  if (settingsWillResumeGame && settingsReturnScreen === "gameScreen") resumeFromPause();
-  settingsWillResumeGame = false;
-};
-$("githubLink").onclick = () => window.open("https://github.com/Claudiu3110", "_blank", "noopener,noreferrer");
+$("settingsBackBtn").onclick = () => closeScreenWithAnimation(
+  "settingsScreen",
+  settingsReturnScreen,
+  () => {
+    if (settingsWillResumeGame && settingsReturnScreen === "gameScreen") resumeFromPause();
+    settingsWillResumeGame = false;
+  }
+);
+addEventListener("keydown", captureActionKey, true);
+for (const action of ["hidePhotos", "pause"]) {
+  const button = $(`bind${action === "hidePhotos" ? "Hide" : "Pause"}Key`);
+  button.onclick = () => startActionKeyBinding(action);
+  button.onblur = () => {
+    if (listeningForActionKey === action) cancelActionKeyBinding();
+  };
+}
+$("githubLink").onclick = () => window.open("https://github.com/Claudiu3110/Catch-The-Beer", "_blank", "noopener,noreferrer");
 $("changelogLink").onclick = () => openChangelog();
 $("changelogClose").onclick = () => closeChangelog();
 document.querySelectorAll(".settingsTab").forEach(button => {
   button.onclick = () => showSettingsTab(button.dataset.tab);
 });
 $("languageSelect").onchange = () => {
+  const previousMusicTrackId = musicTrackId;
   const chosen = $("languageSelect").value;
   currentLanguage = isKnownLanguage(chosen) ? chosen : "ro";
   applyLanguage();
+  if (musicTrackId !== previousMusicTrackId) startMusic();
+  if (settingsDatabase) saveSettings().catch(reportPersistenceError);
+};
+$("darkModeToggle").onchange = () => {
+  darkMode = $("darkModeToggle").checked;
+  applyDarkMode();
   if (settingsDatabase) saveSettings().catch(reportPersistenceError);
 };
 $("musicTrackSelect").onchange = () => {
@@ -387,9 +584,17 @@ $("musicTrackSelect").onchange = () => {
 };
 $("musicVolume").oninput = () => {
   musicVolume = Number($("musicVolume").value);
-  $("musicVolumeValue").textContent = `${Math.round(musicVolume * 100)}%`;
+  updateMusicVolumeDisplay();
   if (fileMusicAudio) fileMusicAudio.volume = musicVolume;
   if (settingsDatabase) scheduleSettingsSave();
+};
+$("controlSensitivity").oninput = () => {
+  controlSensitivity = Number($("controlSensitivity").value);
+  updateControlSettingsUI();
+  if (settingsDatabase) scheduleSettingsSave();
+};
+$("controlSensitivity").onchange = () => {
+  if (settingsDatabase) saveSettings().catch(reportPersistenceError);
 };
 
 let resumeCountdownTimer = null;
@@ -469,7 +674,7 @@ $("pauseMainMenuBtn").onclick = returnToMainMenu;
 $("exitToMainMenu").onclick = returnToMainMenu;
 
 addEventListener("keydown", event => {
-  if (event.code !== "Space" || event.ctrlKey || event.altKey || event.metaKey ||
+  if (event.code !== actionKeys.pause || event.ctrlKey || event.altKey || event.metaKey ||
       !running || !$("gameScreen").classList.contains("active") ||
       !$("photoViewer").hidden ||
       event.target.closest?.("input, textarea, select, [contenteditable]")) return;
@@ -662,9 +867,29 @@ function openPhotoViewer(src, alt) {
 }
 
 function closePhotoViewer() {
-  $("photoViewer").hidden = true;
-  $("photoViewerImage").removeAttribute("src");
-  resetPhotoZoom();
+  const viewer = $("photoViewer");
+  if (viewer.hidden || viewer.classList.contains("closing")) return;
+
+  const finishClose = () => {
+    viewer.classList.remove("closing");
+    viewer.hidden = true;
+    $("photoViewerImage").removeAttribute("src");
+    resetPhotoZoom();
+  };
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finishClose();
+    return;
+  }
+
+  const handleAnimationEnd = event => {
+    if (event.target !== viewer || event.animationName !== "photo-viewer-fade-out") return;
+    viewer.removeEventListener("animationend", handleAnimationEnd);
+    finishClose();
+  };
+
+  viewer.addEventListener("animationend", handleAnimationEnd);
+  viewer.classList.add("closing");
 }
 
 let changelogRequest = 0;
@@ -825,27 +1050,74 @@ async function translateChangelog(english, lang) {
   return result;
 }
 
+function animateChangelogVersionContent(versionSection) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const content = versionSection.querySelector(".changelog-version-content");
+  if (!content || typeof content.animate !== "function") return;
+
+  content.getAnimations().forEach(animation => animation.cancel());
+  const style = getComputedStyle(content);
+  content.animate(
+    [
+      {
+        height: "0px",
+        paddingTop: "0px",
+        paddingBottom: "0px",
+        opacity: 0,
+        overflow: "hidden",
+        transform: "translateY(-12px)",
+      },
+      {
+        height: style.height,
+        paddingTop: style.paddingTop,
+        paddingBottom: style.paddingBottom,
+        opacity: 1,
+        overflow: "hidden",
+        transform: "translateY(0)",
+      },
+    ],
+    { duration: 500, easing: "linear" }
+  );
+}
+
 function renderChangelog(content) {
   const container = $("changelogText");
   container.replaceChildren();
 
   let versionSection = null;
+  let versionContent = null;
   let entryList = null;
+  let pendingCategory = null;
+  let versionCount = 0;
 
   for (const rawLine of content.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
 
     if (!line.startsWith("==") && /\d+(?:\.\d+)+\s*$/.test(line)) {
-      versionSection = document.createElement("section");
+      versionSection = document.createElement("details");
       versionSection.className = "changelog-version";
+      versionSection.open = versionCount === 0;
+      versionCount++;
+      const currentVersion = versionSection;
+      currentVersion.addEventListener("toggle", () => {
+        if (!currentVersion.open) return;
+        animateChangelogVersionContent(currentVersion);
+        container.querySelectorAll(".changelog-version[open]").forEach(otherSection => {
+          if (otherSection !== currentVersion) otherSection.open = false;
+        });
+      });
 
-      const heading = document.createElement("h2");
+      const heading = document.createElement("summary");
       heading.className = "changelog-version-title";
       heading.textContent = line;
-      versionSection.append(heading);
+      versionContent = document.createElement("div");
+      versionContent.className = "changelog-version-content";
+      versionSection.append(heading, versionContent);
       container.append(versionSection);
       entryList = null;
+      pendingCategory = null;
       continue;
     }
 
@@ -872,17 +1144,8 @@ function renderChangelog(content) {
     ].find(item => item.labels.includes(normalized));
 
     if (category && versionSection) {
-      const group = document.createElement("div");
-      group.className = "changelog-category-group";
-
-      const label = document.createElement("h3");
-      label.className = `changelog-category changelog-category--${category.kind}`;
-      label.textContent = line;
-
-      entryList = document.createElement("ul");
-      entryList.className = "changelog-entry-list";
-      group.append(label, entryList);
-      versionSection.append(group);
+      pendingCategory = { ...category, label: line };
+      entryList = null;
       continue;
     }
 
@@ -895,10 +1158,23 @@ function renderChangelog(content) {
         continue;
       }
 
-      if (!entryList) {
+      if (!entryList && pendingCategory) {
+        const group = document.createElement("div");
+        group.className = "changelog-category-group";
+
+        const label = document.createElement("h3");
+        label.className = `changelog-category changelog-category--${pendingCategory.kind}`;
+        label.textContent = pendingCategory.label;
+
         entryList = document.createElement("ul");
         entryList.className = "changelog-entry-list";
-        versionSection.append(entryList);
+        group.append(label, entryList);
+        versionContent.append(group);
+        pendingCategory = null;
+      } else if (!entryList) {
+        entryList = document.createElement("ul");
+        entryList.className = "changelog-entry-list";
+        versionContent.append(entryList);
       }
 
       const item = document.createElement("li");
@@ -909,7 +1185,10 @@ function renderChangelog(content) {
 
     const paragraph = document.createElement("p");
     paragraph.textContent = line;
-    container.append(paragraph);
+    if (versionContent) versionContent.append(paragraph);
+    else container.append(paragraph);
+    entryList = null;
+    pendingCategory = null;
   }
 }
 
@@ -940,10 +1219,16 @@ function openChangelog() {
     });
 }
 
-function closeChangelog() {
-  if ($("changelogViewer").hidden) return;
-  showScreen(changelogReturnScreen);
-  $("changelogLink").focus();
+function closeChangelog(afterClose) {
+  const onClose = () => {
+    $("changelogLink").focus();
+    afterClose?.();
+  };
+  if ($("changelogViewer").hidden) {
+    onClose();
+    return;
+  }
+  closeScreenWithAnimation("changelogViewer", changelogReturnScreen, onClose);
 }
 
 addEventListener("keydown", event => {
@@ -960,7 +1245,8 @@ Object.values(PHOTO_VISIBILITY_TARGETS).forEach(({ button }) => {
   $(button).onclick = () => setPhotosBlurred(!photosBlurred);
 });
 addEventListener("keydown", event => {
-  if (event.code !== "F2" || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.code !== actionKeys.hidePhotos || event.repeat || event.ctrlKey ||
+      event.altKey || event.metaKey) return;
 
   const activeScreen = document.querySelector(".screen.active");
   const visibilityTarget = PHOTO_VISIBILITY_TARGETS[activeScreen?.id];

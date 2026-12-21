@@ -10,6 +10,11 @@
   --surface-background: #fff;
   --surface-muted: #f1f1f1;
   --surface-border: #e2e2e2;
+  --settings-nav-background: var(--panel-background);
+  --settings-nav-border: var(--surface-border);
+  --settings-nav-text: var(--secondary-text);
+  --settings-nav-hover: var(--surface-muted);
+  --settings-nav-active-text: #fff;
   --main-text: #202020;
   --secondary-text: #666;
   --accent-color: #2e8b3a;
@@ -46,6 +51,41 @@ body.christmas-mode {
   --loading-track: rgba(75, 0, 0, .35);
   --menu-icon-color: #c62828;
   --menu-icon-hover-color: #c62828;
+}
+
+body.dark-mode #settingsScreen,
+body.dark-mode #changelogViewer,
+body.dark-mode #completionScreen,
+body.dark-mode #pausePanel,
+body.dark-mode #gameOverPanel,
+body.dark-mode #gameOverPhotoPanel {
+  color-scheme: dark;
+  --panel-background: #1d2420;
+  --surface-background: #222a25;
+  --surface-muted: #303a33;
+  --surface-border: #3c4840;
+  --settings-nav-background: var(--panel-background);
+  --settings-nav-border: var(--surface-border);
+  --settings-nav-text: var(--secondary-text);
+  --settings-nav-hover: var(--surface-muted);
+  --main-text: #f0f3f0;
+  --secondary-text: #b2bdb5;
+  --button-background: #29332c;
+  --button-hover: #354139;
+  --button-text: #d3ead7;
+  --focus-accent: #80bb89;
+  --input-border: #46534a;
+}
+
+body.dark-mode #gameScreen {
+  color-scheme: dark;
+  --panel-background: #000;
+  --surface-background: #000;
+  --surface-muted: #151515;
+  --surface-border: #383838;
+  --main-text: #f0f0f0;
+  --secondary-text: #bdbdbd;
+  --playfield-pattern: rgba(255, 255, 255, .055);
 }
 
 body:not(.christmas-mode) .snowfall {
@@ -315,6 +355,15 @@ body.christmas-mode #loadingChristmasHat {
   animation: screen-enter 0.2s ease-out both;
 }
 
+.screen.closing {
+  display: block;
+  z-index: 3;
+}
+
+.screen.closing > * {
+  pointer-events: none;
+}
+
 @keyframes screen-enter {
   from {
     opacity: 0;
@@ -326,19 +375,57 @@ body.christmas-mode #loadingChristmasHat {
   }
 }
 
-#gameScreen.active {
-  animation: game-fade-in .3s ease-out both;
+#settingsScreen.active {
+  animation: settings-viewer-enter .55s cubic-bezier(.16, 1, .3, 1) both;
 }
 
-@keyframes game-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+#settingsScreen.closing,
+#changelogViewer.closing {
+  pointer-events: none;
+  animation: screen-overlay-exit .55s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+#completionScreen.closing,
+#gameOverScreen.closing {
+  pointer-events: none;
+  animation: finish-screen-fade-out .9s ease-in-out both;
+}
+
+@keyframes finish-screen-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes settings-viewer-enter {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes screen-overlay-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(60px) scale(.94);
+  }
+}
+
+#gameScreen.active {
+  animation: menu-fade-in .2s ease-out both;
 }
 
 #gameScreen.leaving-to-menu {
   z-index: 2;
   pointer-events: none;
-  animation: game-to-menu .24s ease-in both;
+  animation: game-to-menu .2s ease-in both;
 }
 
 @keyframes game-to-menu {
@@ -352,6 +439,15 @@ body.christmas-mode #loadingChristmasHat {
 
 #chooseScreen.active.fading-from-game {
   animation: menu-fade-in .2s ease-out both;
+}
+
+#chooseScreen.active.fading-from-finish {
+  animation: finish-menu-fade-in .9s ease-in-out both;
+}
+
+@keyframes finish-menu-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 #chooseScreen.active.leaving-to-game {
@@ -408,14 +504,20 @@ button:active {
 
 #pauseActions button:focus,
 #photoViewerClose:focus,
-#changelogClose:focus {
+#changelogClose:focus,
+#settingsBackBtn:focus {
   outline: none;
 }
 
 #pauseActions button:focus-visible,
 #photoViewerClose:focus-visible,
-#changelogClose:focus-visible {
+#changelogClose:focus-visible,
+#settingsBackBtn:focus-visible {
   box-shadow: inset 0 0 0 2px var(--focus-accent);
+}
+
+#photoViewerClose:focus-visible {
+  box-shadow: none;
 }
 
 button:hover,
@@ -601,7 +703,26 @@ button:active {
   display: none;
 }
 
+#changelogViewer.active {
+  animation: changelog-viewer-enter .55s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+@keyframes changelog-viewer-enter {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  #settingsScreen.active {
+    animation: none;
+  }
+
   #changelogViewer.active {
     animation: none;
   }
@@ -651,18 +772,20 @@ button:active {
   max-width: 1080px;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 10px;
   align-self: center;
   margin: 0 0 14px;
-  padding: 0 8px 10px;
+  padding: 0 8px 44px;
   overflow: auto;
   box-sizing: border-box;
   color: var(--main-text);
   font-family: var(--font-ui);
   font-size: 16px;
   line-height: 1.5;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-border) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 36px), transparent 100%);
 }
 
 #changelogText > p {
@@ -671,44 +794,101 @@ button:active {
 }
 
 .changelog-version {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--surface-border);
+  flex: 0 0 auto;
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  background: var(--surface-background);
 }
 
 .changelog-version-title {
-  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
   color: var(--main-text);
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+
+.changelog-version-title::-webkit-details-marker {
+  display: none;
+}
+
+.changelog-version-title::after {
+  color: var(--accent-color);
+  content: "+";
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.changelog-version[open] > .changelog-version-title {
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.changelog-version[open] > .changelog-version-title::after {
+  content: "−";
+}
+
+.changelog-version-title:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -3px;
+}
+
+.changelog-version-content {
+  padding: 6px 18px 18px;
 }
 
 .changelog-category-group {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-  padding-top: 10px;
+  padding-top: 12px;
 }
 
 .changelog-category-group + .changelog-category-group {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .changelog-category {
-  justify-self: start;
-  margin: 2px 0 0;
+  display: table;
+  margin: 0 0 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
   color: var(--secondary-text);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .06em;
   line-height: 1.4;
   text-transform: uppercase;
 }
 
+.changelog-category--fixed,
+.changelog-category--changes {
+  background: #e8f2e9;
+  color: #256f2e;
+}
+
+.changelog-category--removed {
+  background: #ffebee;
+  color: #b71c1c;
+}
+
+body.dark-mode .changelog-category--fixed,
+body.dark-mode .changelog-category--changes {
+  background: #253b2b;
+  color: #a8d8b0;
+}
+
+body.dark-mode .changelog-category--removed {
+  background: #47272b;
+  color: #f0a8ae;
+}
+
 .changelog-entry-list {
   display: grid;
-  gap: 5px;
+  gap: 7px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -731,7 +911,23 @@ button:active {
 }
 
 #changelogText::-webkit-scrollbar {
-  display: none;
+  width: 8px;
+}
+
+#changelogText::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#changelogText::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--surface-border);
+  background-clip: padding-box;
+}
+
+#changelogText::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+  background-clip: padding-box;
 }
 
 #changelogClose {
@@ -756,16 +952,16 @@ button:active {
   }
 
   .changelog-version {
-    padding: 14px 0;
+    border-radius: 12px;
   }
 
   .changelog-version-title {
-    font-size: 19px;
+    padding: 13px 14px;
+    font-size: 18px;
   }
 
-  .changelog-category-group {
-    grid-template-columns: 1fr;
-    gap: 5px;
+  .changelog-version-content {
+    padding: 4px 14px 14px;
   }
 }
 
@@ -780,10 +976,39 @@ button:active {
   box-sizing: border-box;
   background: rgba(0, 0, 0, .92);
   cursor: zoom-out;
+  animation: photo-viewer-fade-in .25s ease-out both;
+}
+
+@keyframes photo-viewer-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#photoViewer.closing {
+  animation: photo-viewer-fade-out .25s ease-in both;
+}
+
+@keyframes photo-viewer-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 #photoViewer[hidden] {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #photoViewer {
+    animation: none;
+  }
 }
 
 #photoViewer img {
@@ -797,19 +1022,25 @@ button:active {
   position: absolute;
   top: 20px;
   right: 24px;
-  background: var(--button-background);
-  color: var(--button-text);
-  border: 1px solid var(--surface-border);
+  background: var(--accent-color);
+  color: #fff;
+  border: none;
   border-radius: 8px;
-  font-size: 28px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
   font-weight: bold;
-  padding: 14px 28px;
+  line-height: 1;
+  padding: 0;
   cursor: pointer;
   transition: 0.2s;
 }
 
 #photoViewerClose:hover {
-  background: var(--button-hover);
+  background: var(--accent-hover);
 }
 
 #changelogClose:hover {

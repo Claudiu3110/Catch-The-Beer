@@ -1,11 +1,37 @@
 window.CHANGELOG_TEXT = `
-Changelog 1.1.0
+v1.1.1
+
+Fixes / Adjustments
+
+== Smoother photo hover animation.
+== The game has a new domain : catchthebeer.xyz 
+== A redisigned settings menu.
+== When you hover over a music it now has the same color as the selected music.
+== Redesigned changelog menu.
+== Changed the Close button when viewing a photo in full-screen in the end menu to a cross icon.
+== Changed the catcher design to a more goofy one.
+== The game now has a new icon for the browser tab depending on the selected language, the color depending on the seasonal theme.
+== Folder structure reorganized a bit to make files easier to find.
+
+Added
+
+== Options to adjust your sensitivity and customise your controls in the settings menu.
+== An animation when hiding or showing the photos.
+== An animation when switching settings tabs and expanding changelog releases.
+== An animation when entering or exiting the setting or changelog menus
+== An animation when going back to the main menu from the finish screen.
+== An animation when zooming in or out of a photo in the end screen.
+== A dark mode toggle in the settings menu.
+== Jingle Bells will now play when the Christmas theme is active if you have the english language selected.
+
+
+v1.1.0
 
 Fixes / Adjustments
 
 == Fixed lag when hovering over and scrolling through the photos.
 
-Changelog 1.0.9
+v1.0.9
 
 Fixes / Adjustments
 
@@ -13,7 +39,7 @@ Fixes / Adjustments
 == Optimised the code for even better performance.
 
 
-Changelog 1.0.8
+v1.0.8
 
 Fixes / Adjustments
 
@@ -35,7 +61,7 @@ Added
 == A progress bar at the bottom of the game screen.
 == Photo zoom in the Game Over menu.
 
-Changelog 1.0.7
+v1.0.7
 
 Adjustments
 
@@ -47,7 +73,7 @@ Added
 == A new icon for the browser tab.
 == Photo zoom controlled by the mouse wheel, with the cursor as the zoom point.
 
-Changelog 1.0.6
+v1.0.6
 
 Adjustments
 
@@ -59,7 +85,7 @@ Added
 == A loading screen.
 == Six new girls.
 
-Changelog 1.0.5
+v1.0.5
 
 Adjustments
 
@@ -69,14 +95,16 @@ Adjustments
 == The score and lives were moved to new positions.
 == Unlock threshold for the next photo adjusted.
 
-Added / Removed
+Added 
 
 == A background with randomly placed beer bottles and other props.
 == A pause menu. Press Space to pause; resume after a two-second countdown or return to the main menu.
 
+Removed
+
 == The main menu button was removed, allowing the photo to fill the entire tab.
 
-Changelog 1.0.4
+v1.0.4
 
 Fixes / Adjustments
 
@@ -91,7 +119,7 @@ Fixes / Adjustments
 == The photos on the right side of the game were enlarged.
 == The changelog now uses the game background without the gray overlay and includes a new animation.
 
-Added / Removed
+Added
 
 == A changelog button in the bottom-left corner, next to the GitHub button.
 == The settings tab was replaced by a button next to the GitHub and changelog buttons.
@@ -100,9 +128,11 @@ Added / Removed
 == Background decorations with soft shadows and a slight blur.
 == A secret keyboard shortcut to open the finish menu during gameplay.
 
+Removed
+
 == The “Undress us!” text was removed.
 
-Changelog 1.0.3
+v1.0.3
 
 Added
 
@@ -112,7 +142,7 @@ Adjustments
 
 == The game moved to a new domain.
 
-Changelog 1.0.2
+v1.0.2
 
 Fixes / Adjustments
 
@@ -120,16 +150,18 @@ Fixes / Adjustments
 == CSS and JavaScript files were organized into separate folders.
 == The music menu now displays all songs in a single list, without group headings.
 
-Added / Removed
+Added 
 
 == Two new beer types.
 == Six new songs.
 == One new girl.
 == An option in Settings to switch between Romanian and English.
 
+Removed
+
 == The option to turn the lives system on or off was removed; it had only been used for testing.
 
-Changelog 1.0.1
+v1.0.1
 
 Adjustments
 
@@ -137,20 +169,19 @@ Adjustments
 `;
 
 window.CHANGELOG_TEXT_RO = `
-Jurnal de modificări 1.1.0
+v1.1.0
 
 Corectări / Ajustări
 
 == Am eliminat lag-ul la trecerea cursorului peste fotografii și la derularea lor.
-
-Jurnal de modificări 1.0.9
+v1.0.9
 
 Corectări / Ajustări
 
 == Fotografiile se încarcă mai rapid.
 == Codul a fost optimizat pentru performanțe și mai bune.
 
-Jurnal de modificări 1.0.8
+v1.0.8
 
 Corectări / Ajustări
 
@@ -169,7 +200,7 @@ Adăugiri
 == Bară de progres în partea de jos, cu repere pentru următoarele fotografii deblocate.
 == Zoom pentru fotografia din ecranul Game Over, cu rotița mouse-ului.
 
-Jurnal de modificări 1.0.7
+v1.0.7
 
 Ajustări
 
@@ -181,7 +212,7 @@ Adăugiri
 == Iconiță pentru site.
 == Zoom pentru fotografii cu rotița mouse-ului, centrat pe cursor.
 
-Jurnal de modificări 1.0.6
+v1.0.6
 
 Ajustări
 
@@ -193,7 +224,7 @@ Adăugiri
 == Ecran de încărcare.
 == Șase fete noi.
 
-Jurnal de modificări 1.0.5
+v1.0.5
 
 Ajustări
 
@@ -210,7 +241,7 @@ Adăugiri / Eliminări
 
 == Butonul meniului principal eliminat; fotografia umple acum întreaga filă.
 
-Jurnal de modificări 1.0.4
+v1.0.4
 
 Corectări / Ajustări
 
@@ -236,7 +267,7 @@ Adăugiri / Eliminări
 
 == Textul „Undress us!” eliminat.
 
-Jurnal de modificări 1.0.3
+v1.0.3
 
 Adăugiri
 
@@ -246,7 +277,7 @@ Ajustări
 
 == Jocul mutat pe un domeniu nou.
 
-Jurnal de modificări 1.0.2
+v1.0.2
 
 Corectări / Ajustări
 
@@ -261,7 +292,7 @@ Adăugiri / Eliminări
 
 == Opțiunea de activare și dezactivare a vieților eliminată; era folosită doar pentru testare.
 
-Jurnal de modificări 1.0.1
+v1.0.1
 
 Ajustări
 
@@ -269,20 +300,20 @@ Ajustări
 `;
 
 window.CHANGELOG_TEXT_HU = `
-Jurnal de modificări 1.1.0
+v1.1.0
 
 Corectări / Ajustări
 
 == Am eliminat lag-ul la trecerea cursorului peste fotografii și la derularea lor.
 
-Változásnapló 1.0.9
+v1.0.9
 
 Javítások / Módosítások
 
 == A fotók gyorsabban töltődnek be.
 == A kód optimalizálva lett a még jobb teljesítményért.
 
-Változásnapló 1.0.8
+v1.0.8 
 
 Javítások / Módosítások
 
@@ -302,7 +333,7 @@ Hozzáadások
 == Nagyítás a Game Over képernyő fotóján az egérgörgővel.
 
 
-Változásnapló 1.0.7
+v1.0.7
 
 Módosítások
 
@@ -314,7 +345,7 @@ Hozzáadások
 == Böngészőfül-ikon.
 == Fotónagyítás az egérgörgővel, a kurzorhoz igazítva.
 
-Változásnapló 1.0.6
+v1.0.6
 
 Módosítások
 
@@ -326,7 +357,7 @@ Hozzáadások
 == Betöltőképernyő.
 == Hat új lány.
 
-Változásnapló 1.0.5
+v1.0.5
 
 Módosítások
 
@@ -343,7 +374,7 @@ Hozzáadások / Eltávolítások
 
 == Főmenü gombja eltávolítva; a fotó kitölti a teljes fület.
 
-Változásnapló 1.0.4
+v1.0.4
 
 Javítások / Módosítások
 
@@ -369,7 +400,7 @@ Hozzáadások / Eltávolítások
 
 == A „Vetkőztess le minket!” felirat eltávolítva.
 
-Változásnapló 1.0.3
+v1.0.3
 
 Hozzáadások
 
@@ -379,7 +410,7 @@ Módosítások
 
 == A játék új domainre költözött.
 
-Változásnapló 1.0.2
+v1.0.2
 
 Javítások / Módosítások
 
@@ -394,7 +425,7 @@ Hozzáadások / Eltávolítások
 
 == A csak tesztelésre használt életbeállítás eltávolítva.
 
-Változásnapló 1.0.1
+v1.0.1
 
 Módosítások
 

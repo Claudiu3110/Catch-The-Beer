@@ -119,6 +119,7 @@ let nextItems = [];
 let beerSpawnOrder = [];
 let beerSpawnIndex = 0;
 let photoPauseUntil = 0;
+let lastPointerX = null;
 let gamePaused = false;
 let gameFrameRequest = 0;
 let gameSleepTimer;
@@ -126,6 +127,7 @@ const keys = {};
 
 function clearGameKeys() {
   Object.keys(keys).forEach(key => { keys[key] = false; });
+  lastPointerX = null;
 }
 
 function stopGameLoop() {
@@ -191,6 +193,7 @@ function startGame(girlIndex) {
     w: GAME_SETTINGS.catcherWidth,
     h: GAME_SETTINGS.catcherHeight,
   };
+  lastPointerX = null;
   spawnTimer = 0;
   photoPauseUntil = 0;
   running = true;
@@ -358,8 +361,10 @@ function gameLoop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
-  if (keys.ArrowLeft  || keys.a) crate.x -= GAME_SETTINGS.crateSpeed * dt;
-  if (keys.ArrowRight || keys.d) crate.x += GAME_SETTINGS.crateSpeed * dt;
+  const leftPressed = keys.ArrowLeft || keys.KeyA;
+  const rightPressed = keys.ArrowRight || keys.KeyD;
+  if (leftPressed) crate.x -= GAME_SETTINGS.crateSpeed * dt;
+  if (rightPressed) crate.x += GAME_SETTINGS.crateSpeed * dt;
   crate.x = Math.max(0, Math.min(W - crate.w, crate.x));
 
   spawnTimer -= dt;
@@ -430,24 +435,33 @@ function addScore(points) {
   }
 }
 
-function normalizeKey(key) {
-  return key.length === 1 ? key.toLowerCase() : key;
-}
-
 addEventListener("keydown", e => {
-  if (!gamePaused && e.code !== "Space" && gameScreenElement.classList.contains("active") && !stageElement.hidden &&
-      performance.now() >= photoPauseUntil) keys[normalizeKey(e.key)] = true;
+  if (!gamePaused && e.code !== actionKeys.pause && e.code !== actionKeys.hidePhotos &&
+      gameScreenElement.classList.contains("active") && !stageElement.hidden &&
+      performance.now() >= photoPauseUntil) keys[e.code] = true;
 });
-addEventListener("keyup", e => { keys[normalizeKey(e.key)] = false; });
+addEventListener("keyup", e => { keys[e.code] = false; });
 
 function moveCrateToPointer(e) {
   if (!running || gamePaused || !gameScreenElement.classList.contains("active") ||
-      performance.now() < photoPauseUntil) return;
+      performance.now() < photoPauseUntil) {
+    lastPointerX = null;
+    return;
+  }
   const rect = canvas.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  crate.x = (clientX - rect.left) * (W / rect.width) - crate.w / 2;
+  const pointerX = (clientX - rect.left) * (W / rect.width);
+  if (e.type === "touchstart" || lastPointerX === null) {
+    crate.x = pointerX - crate.w / 2;
+  } else {
+    crate.x += (pointerX - lastPointerX) * controlSensitivity;
+  }
+  lastPointerX = pointerX;
+  crate.x = Math.max(0, Math.min(W - crate.w, crate.x));
 }
 canvas.addEventListener("mousemove", moveCrateToPointer);
+canvas.addEventListener("mouseleave", () => { lastPointerX = null; });
 canvas.addEventListener("touchstart", moveCrateToPointer);
 canvas.addEventListener("touchmove", e => { e.preventDefault(); moveCrateToPointer(e); }, { passive: false });
+canvas.addEventListener("touchend", () => { lastPointerX = null; });
 

@@ -56,6 +56,14 @@
   transition: width .25s ease-out;
 }
 
+body.christmas-mode #gameProgressTrack {
+  background: rgba(198, 40, 40, .18);
+}
+
+body.christmas-mode #gameProgressMarkers span {
+  background: #9f1d25;
+}
+
 #hud {
   position: absolute;
   left: 1400px;
@@ -159,10 +167,12 @@
   flex: 1;
   min-height: 0;
   width: 100%;
+  transition: filter .35s ease, opacity .35s ease;
 }
 
 #hud.photo-blurred #mainPhotoWrap {
   filter: blur(28px);
+  opacity: .4;
 }
 
 .photoVisibilityToggle {
@@ -427,6 +437,7 @@
   border-radius: 12px;
   background: var(--panel-background);
   box-shadow: none;
+  transition: filter .35s ease, opacity .35s ease;
 }
 
 #gameOverPhoto {
@@ -439,6 +450,7 @@
 
 #gameOverPhotoPanel.photo-blurred #gameOverPhotoWrap {
   filter: blur(28px);
+  opacity: .4;
 }
 
 #gameOverPhotoPanel.photo-blurred #gameOverPhoto {

@@ -2,10 +2,12 @@
 const MINIMUM_LOADING_DURATION = 2000;
 const LOADING_FADE_DURATION = 600;
 const today = new Date();
-const forceChristmasMode = false;
-const christmasMode = forceChristmasMode ||
-  (today.getMonth() === 11 && today.getDate() >= 21) ||
+const christmasModeOverride = true;
+const isChristmasSeason = (today.getMonth() === 11 && today.getDate() >= 21) ||
   (today.getMonth() === 0 && today.getDate() <= 1);
+const christmasMode = christmasModeOverride === null
+  ? isChristmasSeason
+  : christmasModeOverride;
 document.body.classList.toggle("christmas-mode", christmasMode);
 
 async function randomizeBackgroundProps() {
